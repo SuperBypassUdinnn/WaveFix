@@ -4,7 +4,7 @@ from importlib import import_module
 
 import pytest
 
-from gui.core.models import ModelError, ensure_model, resolve_model_dir
+from gui.core.models import ModelError, ensure_model, epoch_options, resolve_model_dir
 
 
 def _get_enhance_module():
@@ -37,6 +37,24 @@ def test_unknown_preset_like_name_is_path_error(tmp_path):
     # "DeepFilterNet4" (not in PRESETS) -> ModelError (missing dir)
     with pytest.raises(ModelError):
         resolve_model_dir("DeepFilterNet4")
+
+
+def test_epoch_options_lists_cached_checkpoints(tmp_path):
+    # Custom model dir with checkpoints -> best/latest plus numbers.
+    model_dir = tmp_path / "custom"
+    checkpoints = model_dir / "checkpoints"
+    checkpoints.mkdir(parents=True)
+    (model_dir / "config.ini").touch()
+    (checkpoints / "model_3.ckpt").touch()
+    (checkpoints / "model_7.ckpt.best").touch()
+    (checkpoints / "notes.txt").touch()
+    assert epoch_options(str(model_dir)) == ["best", "latest", "3", "7"]
+
+
+def test_epoch_options_fallback_without_cache(tmp_path):
+    # Missing dir, uncached preset, or broken df import -> base list only.
+    assert epoch_options(str(tmp_path / "absent")) == ["best", "latest"]
+    assert epoch_options("DeepFilterNet3-no-such-preset") == ["best", "latest"]
 
 
 def test_ensure_model_retries_then_succeeds(monkeypatch):

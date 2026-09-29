@@ -1,5 +1,6 @@
 """Model registry for DeepFilterNet GUI."""
 
+import re
 from pathlib import Path
 
 PRESETS: tuple[str, ...] = ("DeepFilterNet", "DeepFilterNet2", "DeepFilterNet3")
@@ -57,3 +58,45 @@ def ensure_model(model: str, attempts: int = 3) -> str:
 def model_choices() -> list[str]:
     """Return the list of model choices for the GUI."""
     return list(PRESETS) + ["Custom path"]
+
+
+def epoch_options(model: str) -> list[str]:
+    """Epoch choices for a model: best/latest plus cached checkpoint numbers.
+
+    Never downloads: presets resolve to the df cache directory only when it
+    already holds ``config.ini`` or ``checkpoints/`` (mirroring
+    ``maybe_download_model``'s early return); custom paths are used as-is
+    when valid. Anything missing or unimportable (e.g. torch-less
+    environments, where ``df`` cannot load) yields ``["best", "latest"]``.
+    """
+    options = ["best", "latest"]
+    model_dir = _cached_model_dir(model)
+    if model_dir is None:
+        return options
+    numbers: list[int] = []
+    try:
+        candidates = list((Path(model_dir) / "checkpoints").glob("model_*.ckpt*"))
+    except OSError:
+        return options
+    for path in candidates:
+        match = re.fullmatch(r"model_(\d+)\.ckpt(?:\.best)?", path.name)
+        if match:
+            numbers.append(int(match.group(1)))
+    return options + [str(number) for number in sorted(set(numbers))]
+
+
+def _cached_model_dir(model: str) -> str | None:
+    """Model directory when available locally without downloading, else None."""
+    if model in PRESETS:
+        try:
+            from df.utils import get_cache_dir
+        except ImportError:
+            return None
+        candidate = Path(get_cache_dir()) / model
+        if (candidate / "config.ini").is_file() or (candidate / "checkpoints").is_dir():
+            return str(candidate)
+        return None
+    path = Path(model)
+    if path.is_dir() and (path / "config.ini").is_file():
+        return str(path)
+    return None

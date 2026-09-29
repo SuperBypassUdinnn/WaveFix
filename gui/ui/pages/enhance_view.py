@@ -21,7 +21,7 @@ from gui.core.config import ConfigStore
 from gui.core.device import available_devices
 from gui.core.events import AppEvent, EventBus
 from gui.core.jobs import JobQueue, supported_formats
-from gui.core.models import ModelError, model_choices, resolve_model_dir
+from gui.core.models import ModelError, epoch_options, model_choices, resolve_model_dir
 from gui.ui.widgets import FileList
 
 # Chunk mode labels. plan_chunks() accepts only "auto"/"preset", so a Custom
@@ -154,12 +154,19 @@ class EnhanceView:
             on_change=self._on_option_edited,
         )
 
-        # Advanced options (collapsed by default).
-        self.epoch_field = ft.TextField(
+        # Advanced options (collapsed by default). Epoch is a dropdown over
+        # best/latest plus locally cached checkpoint numbers (never
+        # downloaded for the scan); a stored value missing from the scan is
+        # kept sticky so switching models cannot silently drop it.
+        epoch_choices = epoch_options(self._raw_model())
+        stored_epoch = str(initial.get("epoch") or "best")
+        if stored_epoch not in epoch_choices:
+            epoch_choices = [stored_epoch, *epoch_choices]
+        self.epoch_dropdown = ft.Dropdown(
             label="Epoch",
-            value=str(initial.get("epoch") or "best"),
-            helper="best, latest or a checkpoint number",
-            on_change=self._on_epoch_change,
+            value=stored_epoch,
+            options=[ft.DropdownOption(key=epoch, text=epoch) for epoch in epoch_choices],
+            on_select=self._on_option_edited,
         )
         self.delay_switch = ft.Switch(
             label="Delay compensation",
@@ -188,20 +195,29 @@ class EnhanceView:
             options=[ft.DropdownOption(key=mode, text=mode) for mode in _CHUNK_MODES],
             on_select=self._on_chunk_mode_change,
         )
+        self.chunk_size_dropdown = ft.Dropdown(
+            label="Chunk size (s)",
+            value=self._initial_preset_size(initial.get("chunk_size_s")),
+            options=[
+                ft.DropdownOption(key=str(seconds), text=str(seconds))
+                for seconds in PRESET_CHUNK_SIZES
+            ],
+            on_select=self._on_option_edited,
+        )
         self.chunk_size_field = ft.TextField(
             label="Chunk size (s)",
             value=str(initial.get("chunk_size_s") or DEFAULT_CHUNK_S),
             keyboard_type=ft.KeyboardType.NUMBER,
-            helper="Presets: 30, 60, 120, 300. Custom: 5-600 seconds",
-            disabled=mode_label == CHUNK_MODE_AUTO,
+            helper="Custom: 5-600 seconds",
             on_change=self._on_chunk_size_change,
         )
+        self._sync_chunk_controls(mode_label)
         self.advanced = ft.ExpansionTile(
             title=ft.Text("Advanced options", weight=ft.FontWeight.W_600),
             controls=[
                 ft.Row(
                     [
-                        self.epoch_field,
+                        self.epoch_dropdown,
                         self.delay_switch,
                         self.no_df_switch,
                         self.log_level_dropdown,
@@ -210,7 +226,11 @@ class EnhanceView:
                     wrap=True,
                 ),
                 ft.Row(
-                    [self.chunk_mode_dropdown, self.chunk_size_field],
+                    [
+                        self.chunk_mode_dropdown,
+                        self.chunk_size_dropdown,
+                        self.chunk_size_field,
+                    ],
                     spacing=12,
                     wrap=True,
                 ),
@@ -299,7 +319,7 @@ class EnhanceView:
     def snapshot(self) -> JobConfig:
         """Read current control values into an immutable ``JobConfig``.
 
-        Raises ``ValueError`` for an invalid epoch/chunk size and
+        Raises ``ValueError`` for an invalid custom chunk size and
         ``ModelError`` when a custom model path fails validation.
         """
         mode = self.chunk_mode_dropdown.value or CHUNK_MODE_AUTO
@@ -329,14 +349,10 @@ class EnhanceView:
             except ModelError as exc:
                 self.custom_model_field.error = str(exc)
                 ok = False
-        self.epoch_field.error = None
-        try:
-            self._epoch_value()
-        except ValueError as exc:
-            self.epoch_field.error = str(exc)
-            ok = False
+        # Epoch and preset chunk size come from fixed dropdowns and cannot
+        # be invalid; only the custom chunk field needs inline validation.
         self.chunk_size_field.error = None
-        if self.chunk_mode_dropdown.value != CHUNK_MODE_AUTO:
+        if self.chunk_mode_dropdown.value == CHUNK_MODE_CUSTOM:
             try:
                 self._chunk_size_value()
             except ValueError as exc:
@@ -397,7 +413,7 @@ class EnhanceView:
         mode = self.chunk_mode_dropdown.value or CHUNK_MODE_AUTO
         return {
             "model": self._raw_model(),
-            "epoch": (self.epoch_field.value or "best").strip() or "best",
+            "epoch": self._epoch_value(),
             "post_filter": bool(self.postfilter_switch.value),
             "atten_lim_db": self._atten_value(),
             "device": self.device_dropdown.value or "Auto",
@@ -487,15 +503,12 @@ class EnhanceView:
 
     def _on_model_change(self, e: ft.Event) -> None:
         self.custom_model_field.visible = self.model_dropdown.value == CUSTOM_MODEL_LABEL
-        self.validate()
-        self._notify_options_changed()
-
-    def _on_epoch_change(self, e: ft.Event) -> None:
+        self._refresh_epoch_options()
         self.validate()
         self._notify_options_changed()
 
     def _on_chunk_mode_change(self, e: ft.Event) -> None:
-        self.chunk_size_field.disabled = self.chunk_mode_dropdown.value == CHUNK_MODE_AUTO
+        self._sync_chunk_controls(self.chunk_mode_dropdown.value or CHUNK_MODE_AUTO)
         self.validate()
         self._notify_options_changed()
 
@@ -528,10 +541,41 @@ class EnhanceView:
         return self.model_dropdown.value or ""
 
     def _epoch_value(self) -> str:
-        epoch = (self.epoch_field.value or "").strip()
-        if epoch in ("best", "latest") or epoch.isdigit():
-            return epoch
-        raise ValueError("Epoch must be 'best', 'latest' or a checkpoint number")
+        """Epoch from the dropdown; fixed options are always valid."""
+        return self.epoch_dropdown.value or "best"
+
+    def _refresh_epoch_options(self) -> None:
+        """Rebuild epoch choices for the current model, keeping the selection."""
+        choices = epoch_options(self._raw_model())
+        current = self.epoch_dropdown.value or "best"
+        if current not in choices:
+            choices = [current, *choices] if current else choices
+        self.epoch_dropdown.options = [
+            ft.DropdownOption(key=epoch, text=epoch) for epoch in choices
+        ]
+        self.epoch_dropdown.value = current if current in choices else "best"
+
+    @staticmethod
+    def _initial_preset_size(value) -> str:
+        """Clamp a persisted chunk size onto the preset dropdown options."""
+        try:
+            seconds = int(value)
+        except (TypeError, ValueError):
+            return str(DEFAULT_CHUNK_S)
+        if seconds in PRESET_CHUNK_SIZES:
+            return str(seconds)
+        return str(DEFAULT_CHUNK_S)
+
+    def _sync_chunk_controls(self, mode_label: str) -> None:
+        """Show the preset dropdown, the custom field, or a disabled dropdown."""
+        if mode_label == CHUNK_MODE_CUSTOM:
+            self.chunk_size_dropdown.visible = False
+            self.chunk_size_field.visible = True
+            self.chunk_size_field.disabled = False
+        else:
+            self.chunk_size_dropdown.visible = True
+            self.chunk_size_field.visible = False
+            self.chunk_size_dropdown.disabled = mode_label == CHUNK_MODE_AUTO
 
     def _atten_value(self) -> int | None:
         db = int(round(float(self.atten_slider.value or 0)))
@@ -539,6 +583,11 @@ class EnhanceView:
 
     def _chunk_size_value(self) -> int:
         mode = self.chunk_mode_dropdown.value or CHUNK_MODE_AUTO
+        if mode == CHUNK_MODE_PRESET:
+            try:
+                return int(self.chunk_size_dropdown.value or DEFAULT_CHUNK_S)
+            except (TypeError, ValueError):
+                raise ValueError("Preset chunk sizes: 30, 60, 120 or 300 seconds") from None
         raw = (self.chunk_size_field.value or "").strip()
         try:
             seconds = int(raw) if raw else DEFAULT_CHUNK_S
@@ -546,10 +595,6 @@ class EnhanceView:
             raise ValueError("Chunk size must be a whole number of seconds") from None
         if mode == CHUNK_MODE_AUTO:
             return seconds  # size is ignored by plan_chunks in auto mode
-        if mode == CHUNK_MODE_PRESET:
-            if seconds not in PRESET_CHUNK_SIZES:
-                raise ValueError("Preset chunk sizes: 30, 60, 120 or 300 seconds")
-            return seconds
         validate_chunk_size(seconds)  # Custom: 5..600 (Task 4)
         return seconds
 

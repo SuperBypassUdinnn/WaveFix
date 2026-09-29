@@ -208,6 +208,40 @@ def test_options_snapshot_roundtrips_without_submit(fake_queue, tmp_path):
     assert ConfigStore(tmp_path / "config.json").get("output_dir") == "/tmp/autosave-dir"
 
 
+def test_epoch_dropdown_lists_best_latest(view):
+    """Epoch is a dropdown (no free text); best/latest always present."""
+    keys = [option.key for option in view.epoch_dropdown.options]
+    assert "best" in keys and "latest" in keys
+    assert view.snapshot().epoch in keys
+
+
+def test_chunk_size_control_follows_mode(view):
+    """Preset shows the size dropdown; custom shows the free field; auto disables."""
+    view.chunk_mode_dropdown.value = "Preset"
+    view._on_chunk_mode_change(None)
+    assert view.chunk_size_dropdown.visible is True
+    assert view.chunk_size_field.visible is False
+    assert [option.key for option in view.chunk_size_dropdown.options] == [
+        "30",
+        "60",
+        "120",
+        "300",
+    ]
+    view.chunk_size_dropdown.value = "120"
+    assert view.snapshot().chunk_size_s == 120
+
+    view.chunk_mode_dropdown.value = "Custom"
+    view._on_chunk_mode_change(None)
+    assert view.chunk_size_dropdown.visible is False
+    assert view.chunk_size_field.visible is True
+    view.chunk_size_field.value = "45"
+    assert view.snapshot().chunk_size_s == 45
+
+    view.chunk_mode_dropdown.value = "Auto"
+    view._on_chunk_mode_change(None)
+    assert view.chunk_size_dropdown.disabled is True
+
+
 def test_add_files_button_mounted_in_layout(fake_queue, tmp_path):
     """The Add Files action must be reachable: it is part of the built tree."""
     import flet as ft
