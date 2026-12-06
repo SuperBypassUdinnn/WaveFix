@@ -130,7 +130,8 @@ Commands: `enhance` (core), `models list` / `models info`, `bench` (harness);
 `separate` and `restore` arrive with their adapters. Key flags:
 
 - `--json`: machine protocol, **one JSON object per line**: `job_started`,
-  `progress`, `chunk_done`, `result_final` (metrics + sidecar path),
+  `progress`, `chunk_done`, `warning` (non-fatal notices, e.g. device fallback,
+  with `WARN_*` codes), `result_final` (metrics + sidecar path),
   `error` (with stable `ERR_*` codes). Without the flag: human-readable output.
 - `--device auto|cpu|cuda:N`: `auto` is GPU-first with CPU fallback when CUDA
   init or an OOM fails; the effective device is reported in `result_final`.
