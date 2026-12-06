@@ -44,11 +44,13 @@ The three work streams are decomposed and sequenced:
 
 Key assets already available locally:
 
-- 4 Roformer separation/dereverb checkpoints inside the local UVR clone
-  (`~/.clone/Github/<user>/ultimatevocalremovergui/`): `melband_roformer_inst_v2`
-  (1.5 GB), `BandSplit-Roformer_SW` (667 MB), `bs_roformer_ep_317_sdr_12.9755`
-  (610 MB), `dereverb_bs_roformer` (195 MB), plus MIT inference code in
-  `lib_v5/bs_roformer` and `lib_v5/roformer_native`.
+- 5 Roformer checkpoints inside the local UVR clone
+  (`~/.clone/Github/<user>/ultimatevocalremovergui/`) spanning separation,
+  dereverb, and speech denoise: `melband_roformer_inst_v2` (1.5 GB),
+  `BandSplit-Roformer_SW` (667 MB), `bs_roformer_ep_317_sdr_12.9755` (610 MB),
+  `dereverb_bs_roformer` (195 MB), and
+  `denoise_mel_band_roformer_aufr33_sdr_27.9959` (871 MB, speech denoise), plus
+  MIT inference code in `lib_v5/bs_roformer` and `lib_v5/roformer_native`.
 - DeepFilterNet3 pretrained weights in `models/` and the appdirs cache.
 
 ## 3. Product Identity
@@ -158,9 +160,11 @@ integrators (e.g. media-studio) as well as WaveFix Studio.
 ### 6.2 Rounds
 
 1. **R1 single models** - enhance task: DeepFilterNet3 (baseline), FullSubNet,
-   DCCRN, GTCRN, MossFormer2, and BS-Roformer-denoise (downloaded during R1;
-   source and weights license verified then). Separation task: local
-   MelBand/BandSplit Roformer checkpoints plus Demucs as baseline.
+   DCCRN, GTCRN, MossFormer2, the locally available MelBand Roformer-denoise
+   (`denoise_mel_band_roformer_aufr33_sdr_27.9959`), and BS-Roformer-denoise
+   (downloaded during R1; source and weights license verified then).
+   Separation task: local MelBand/BandSplit Roformer checkpoints plus Demucs
+   as baseline.
 2. **R2 cascade** - rough denoise -> residual removal ->
    restoration/dereverb (the local `dereverb_bs_roformer` checkpoint fits
    here); cascades are benchmarked against the best single model.
@@ -262,4 +266,5 @@ non-commercial weights may be benchmarked but cannot become bundled defaults.
 | 21 | Python floor: 3.11+ |
 | 22 | Architecture approach: staged single-contract (A) |
 | 23 | BS-Roformer-denoise added to R1 enhance candidates (downloaded during research) |
+| 24 | MelBand Roformer-denoise (`denoise_mel_band_roformer_aufr33_sdr_27.9959`, local download) added to R1 enhance candidates |
 
