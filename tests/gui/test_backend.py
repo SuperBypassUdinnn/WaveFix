@@ -118,7 +118,7 @@ def test_cache_invalidated_on_param_change(monkeypatch):
         backend.enhance_chunk(audio, cfg)
 
     assert len(init_calls) == 5, (
-        f"Expected a new init_df call per changed key param (5 total), " f"got {len(init_calls)}"
+        f"Expected a new init_df call per changed key param (5 total), got {len(init_calls)}"
     )
 
 
@@ -131,9 +131,9 @@ def test_device_applied_before_init_df(monkeypatch):
     backend = InProcessBackend()
     backend.enhance_chunk(_audio(), JobConfig(device="CUDA:1"))
 
-    assert (
-        init_calls[0]["DEVICE"] == "cuda:1"
-    ), f"Expected DEVICE=cuda:1 inside init_df, got {init_calls[0]['DEVICE']!r}"
+    assert init_calls[0]["DEVICE"] == "cuda:1", (
+        f"Expected DEVICE=cuda:1 inside init_df, got {init_calls[0]['DEVICE']!r}"
+    )
 
 
 def test_auto_device_clears_env(monkeypatch):
@@ -145,9 +145,9 @@ def test_auto_device_clears_env(monkeypatch):
     backend = InProcessBackend()
     backend.enhance_chunk(_audio(), JobConfig(device="Auto"))
 
-    assert (
-        init_calls[0]["DEVICE"] is None
-    ), f"Expected DEVICE absent inside init_df, got {init_calls[0]['DEVICE']!r}"
+    assert init_calls[0]["DEVICE"] is None, (
+        f"Expected DEVICE absent inside init_df, got {init_calls[0]['DEVICE']!r}"
+    )
 
 
 def test_pad_and_atten_mapped(monkeypatch):
@@ -160,9 +160,9 @@ def test_pad_and_atten_mapped(monkeypatch):
 
     assert len(enhance_calls) == 1, f"Expected 1 enhance call, got {len(enhance_calls)}"
     assert enhance_calls[0]["pad"] is False, f"Expected pad=False, got {enhance_calls[0]['pad']!r}"
-    assert (
-        enhance_calls[0]["atten_lim_db"] == 12
-    ), f"Expected atten_lim_db=12, got {enhance_calls[0]['atten_lim_db']!r}"
+    assert enhance_calls[0]["atten_lim_db"] == 12, (
+        f"Expected atten_lim_db=12, got {enhance_calls[0]['atten_lim_db']!r}"
+    )
 
 
 def test_no_df_stage_maps_to_mask_only(monkeypatch):
@@ -173,9 +173,9 @@ def test_no_df_stage_maps_to_mask_only(monkeypatch):
     backend = InProcessBackend()
     backend.enhance_chunk(_audio(), JobConfig(no_df_stage=True))
 
-    assert (
-        init_calls[0]["mask_only"] is True
-    ), f"Expected mask_only=True, got {init_calls[0]['mask_only']!r}"
+    assert init_calls[0]["mask_only"] is True, (
+        f"Expected mask_only=True, got {init_calls[0]['mask_only']!r}"
+    )
 
 
 def test_enhance_chunk_shape_preserved(monkeypatch):
@@ -209,7 +209,7 @@ def test_cancel_is_noop_v1(monkeypatch):
     backend.cancel()
     result = backend.enhance_chunk(audio, cfg)
 
-    assert (
-        len(enhance_calls) == 1
-    ), f"enhance_chunk must still run after cancel(), got {len(enhance_calls)} calls"
+    assert len(enhance_calls) == 1, (
+        f"enhance_chunk must still run after cancel(), got {len(enhance_calls)} calls"
+    )
     assert result.shape == (2, 48000), f"Expected shape (2, 48000), got {result.shape}"

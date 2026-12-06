@@ -110,9 +110,9 @@ def test_pause_resumes_at_next_chunk(tmp_path):
     queue.shutdown()
 
     assert job.state == JobState.DONE, f"expected DONE, got {job.state}"
-    assert (
-        len(backend.calls) == 3
-    ), f"expected n_chunks==3 calls with no chunk repeat, got {len(backend.calls)}"
+    assert len(backend.calls) == 3, (
+        f"expected n_chunks==3 calls with no chunk repeat, got {len(backend.calls)}"
+    )
     assert (out_dir / "p-deep-filtered.wav").exists(), "output file missing"
 
 
@@ -133,9 +133,9 @@ def test_cancel_discards_partial_output(tmp_path):
 
     assert job.state == JobState.CANCELLED, f"expected CANCELLED, got {job.state}"
     assert job.file_results[str(src)] == "cancelled", f"results: {job.file_results}"
-    assert not out_dir.exists() or not any(
-        out_dir.iterdir()
-    ), f"partial output must be discarded, found: {list(out_dir.glob('*'))}"
+    assert not out_dir.exists() or not any(out_dir.iterdir()), (
+        f"partial output must be discarded, found: {list(out_dir.glob('*'))}"
+    )
 
 
 def test_failed_file_does_not_block_others(tmp_path):
@@ -208,9 +208,9 @@ def test_progress_events_published(tmp_path):
     assert job.state == JobState.DONE, f"expected DONE, got {job.state}"
     progress = [e.payload["progress"] for e in events if e.type == "job_progress"]
     assert progress, "expected job_progress events"
-    assert all(
-        b >= a for a, b in zip(progress, progress[1:])
-    ), f"progress must be monotonic nondecreasing: {progress}"
+    assert all(b >= a for a, b in zip(progress, progress[1:])), (
+        f"progress must be monotonic nondecreasing: {progress}"
+    )
     assert progress[-1] == 1.0, f"final progress must be 1.0, got {progress[-1]}"
 
 
@@ -314,9 +314,9 @@ def test_cancel_during_pause_finalize_ends_cancelled(tmp_path):
 
     assert job.state == JobState.CANCELLED, f"expected CANCELLED, got {job.state}"
     assert job.file_results[str(src)] == "cancelled", f"results: {job.file_results}"
-    assert not out_dir.exists() or not any(
-        out_dir.iterdir()
-    ), f"partial output must be discarded, found: {list(out_dir.glob('*'))}"
+    assert not out_dir.exists() or not any(out_dir.iterdir()), (
+        f"partial output must be discarded, found: {list(out_dir.glob('*'))}"
+    )
 
 
 def test_non_48k_input_resampled_back(tmp_path):
@@ -341,9 +341,9 @@ def test_non_48k_input_resampled_back(tmp_path):
     in_info = sf.info(str(src))
     out_info = sf.info(str(out_file))
     assert out_info.samplerate == sr_in, f"expected {sr_in} Hz, got {out_info.samplerate}"
-    assert (
-        abs(out_info.frames - in_info.frames) <= 8
-    ), f"frames {out_info.frames} vs input {in_info.frames} (tolerance 8)"
+    assert abs(out_info.frames - in_info.frames) <= 8, (
+        f"frames {out_info.frames} vs input {in_info.frames} (tolerance 8)"
+    )
 
 
 def test_suffix_disabled_keeps_original_name(tmp_path):

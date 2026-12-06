@@ -90,17 +90,17 @@ def test_real_enhance_roundtrip(tmp_path):
     queue.shutdown()
     print(f"e2e queue roundtrip took {time.monotonic() - started:.1f}s")
 
-    assert (
-        job.state == JobState.DONE
-    ), f"expected DONE, got {job.state} (error={job.error!r}, results={job.file_results})"
+    assert job.state == JobState.DONE, (
+        f"expected DONE, got {job.state} (error={job.error!r}, results={job.file_results})"
+    )
     out_file = out_dir / "noise_tone-deep-filtered.wav"
     assert out_file.exists(), f"output file missing: {list(out_dir.glob('*'))}"
 
     out, out_info = load_audio(str(out_file), verbose=False)
     inp, inp_info = load_audio(str(src), verbose=False)
     out_np, inp_np = out.numpy(), inp.numpy()
-    assert (
-        out_info.num_frames == inp_info.num_frames == n
-    ), f"frames out={out_info.num_frames} in={inp_info.num_frames} expected={n}"
+    assert out_info.num_frames == inp_info.num_frames == n, (
+        f"frames out={out_info.num_frames} in={inp_info.num_frames} expected={n}"
+    )
     assert np.isfinite(out_np).all(), "output contains non-finite samples"
     assert not np.allclose(out_np, inp_np), "output must differ from input (model did not run)"

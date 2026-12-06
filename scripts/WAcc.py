@@ -4,7 +4,6 @@ import os
 
 import librosa
 import numpy as np
-import pandas
 import pandas as pd
 import requests
 import soundfile as sf

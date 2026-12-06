@@ -1,0 +1,72 @@
+# DeepFilterNet Architecture & System Design
+
+## 1. Overview
+
+DeepFilterNet is a low-complexity speech enhancement (noise suppression) framework
+for full-band audio (48 kHz) built on deep filtering. The repository is a
+multi-language monorepo: a Rust DSP core (`libDF`) with Python bindings (`pyDF`,
+`pyDF-data`), a PyTorch training/evaluation stack (`DeepFilterNet/df`), a
+real-time LADSPA plugin (`ladspa`), pretrained models (`models/`), and a desktop
+GUI (`gui/`, Flet; a full rewrite is planned, see `.planning/README.md`).
+
+- **Mode**: `monorepo`
+- **Active Stacks**: `rust, python`
+- **Database Architecture**: `none`
+- **Infrastructure Architecture**: `none` (GitHub Actions CI only)
+
+## 2. High-Level Component Topology
+
+```text
+[audio in] -> [load / resample to 48 kHz] -> [STFT (libDF)]
+    -> [ERB + spectral features] -> [DeepFilterNet3 model] -> [deep filtering / mask]
+    -> [ISTFT (libDF)] -> [resample back] -> [enhanced audio out]
+
+Rust core:         libDF             STFT/ISTFT, ERB features, tract/ONNX runtime, wav I/O
+Python bindings:   pyDF, pyDF-data   pyo3 wrappers (processing loop, dataset loading)
+PyTorch stack:     DeepFilterNet/df  training, evaluation, enhance CLI, config/checkpoints
+Real-time plugin:  ladspa            PipeWire filter-chain integration for live denoise
+Demo / GUI:        demo (Rust), gui (Flet desktop)
+Pretrained models: models/           DeepFilterNet{,2,3} weights (zip / tar.gz)
+```
+
+Boundary rules:
+
+- `libDF` owns all DSP primitives. No other component reimplements STFT, ERB, or
+  synthesis math; wrappers call into it.
+- `DeepFilterNet/df` owns training, evaluation, and the Python enhance CLI. It
+  consumes DSP through `pyDF` (`libdf`) and model parameters from the model's
+  own `config.ini`.
+- `gui/` and `demo/` are consumers of the enhance pipeline. They import `df` /
+  `libdf`; they never re-implement DSP or model loading.
+- `models/` is the single source of pretrained weights. The Python side resolves
+  them through the appdirs cache (`~/.cache/DeepFilterNet`); the Rust side embeds
+  the ONNX export at build time (`libDF/src/tract.rs`).
+
+## 3. Cross-Cutting Invariants
+
+1. **Internal sample rate is 48 kHz.** Resampling happens only at input/output
+   boundaries (`df/io.py::load_audio` / `save_audio`), never inside processing loops.
+2. **Model config is the single source of model parameters.** FFT size, hop size,
+   and ERB bands come from the loaded model's `config.ini`; call sites never
+   hardcode them.
+3. **CLI boundaries are machine-readable.** Exit codes plus stderr diagnostics;
+   no interactive prompts inside library code.
+4. **No hidden state in processing paths.** Audio flows through explicit
+   tensors/arrays; global mutable state is forbidden in the enhance path.
+5. **E2E co-evolution.** Behavioral changes to the enhance pipeline update the
+   GUI E2E suites and fixture expectations in the same change (see `AGENTS.md`).
+
+## 4. Planned Boundaries (roadmap)
+
+The active epic (dual-mode GUI/CLI, native inference features, model research)
+is being specified in `.planning/`; the boundaries below are proposals until the
+approved spec lands:
+
+- **CLI inference service**: a stable agent-facing command surface with explicit
+  device selection (GPU-first, CPU fallback), chunking controls, and structured
+  output.
+- **GUI**: rebuilt on a modern framework with agent-drivable accessibility
+  (native accessibility tree, scriptable inspection; no screenshot-only
+  verification), consuming the same core pipeline as the CLI.
+- **Model registry**: pluggable model discovery and evaluation, with documented
+  quality metrics above the bundled DeepFilterNet3 baseline.

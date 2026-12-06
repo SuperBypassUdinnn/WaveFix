@@ -1,0 +1,11 @@
+openapi: 3.0.3
+info:
+  title: DeepFilterNet Agent-Facing Contracts (Reserved)
+  description: >
+    DeepFilterNet currently exposes no HTTP API. Its product surface is the CLI
+    (`DeepFilterNet/df/enhance.py`, `target/release/deep-filter`) and the desktop
+    GUI. This document is reserved for the agent-facing service contracts planned
+    in `.planning/` (dual-mode GUI/CLI epic). Until that spec lands, no paths are
+    defined and this file intentionally stays empty of endpoints.
+  version: 0.5.7
+paths: {}

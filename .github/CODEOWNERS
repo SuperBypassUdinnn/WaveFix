@@ -1,0 +1,4 @@
+# Review ownership routing (invariant 11: require review from
+# CODEOWNERS in the main ruleset). Replace the placeholder owner
+# with the real maintainer team or users.
+* @fadhlur-alaudin86
