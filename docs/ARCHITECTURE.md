@@ -6,8 +6,8 @@ DeepFilterNet is a low-complexity speech enhancement (noise suppression) framewo
 for full-band audio (48 kHz) built on deep filtering. The repository is a
 multi-language monorepo: a Rust DSP core (`libDF`) with Python bindings (`pyDF`,
 `pyDF-data`), a PyTorch training/evaluation stack (`DeepFilterNet/df`), a
-real-time LADSPA plugin (`ladspa`), pretrained models (`models/`), and a desktop
-GUI (`gui/`, Flet; a full rewrite is planned, see `.planning/README.md`).
+real-time LADSPA plugin (`ladspa`), pretrained models (`models/`), and the
+WaveFix Studio desktop app (planned, see `.planning/README.md`).
 
 - **Mode**: `monorepo`
 - **Active Stacks**: `rust, python`
@@ -25,8 +25,8 @@ Rust core:         libDF             STFT/ISTFT, ERB features, tract/ONNX runtim
 Python bindings:   pyDF, pyDF-data   pyo3 wrappers (processing loop, dataset loading)
 PyTorch stack:     DeepFilterNet/df  training, evaluation, enhance CLI, config/checkpoints
 Real-time plugin:  ladspa            PipeWire filter-chain integration for live denoise
-Demo / GUI:        demo (Rust), gui (Flet desktop)
-Pretrained models: models/           DeepFilterNet{,2,3} weights (zip / tar.gz)
+Demo:              demo (Rust CLI demo)
+Pretrained models: models/           embedded ONNX exports for the Rust runtime
 ```
 
 Boundary rules:
@@ -36,8 +36,9 @@ Boundary rules:
 - `DeepFilterNet/df` owns training, evaluation, and the Python enhance CLI. It
   consumes DSP through `pyDF` (`libdf`) and model parameters from the model's
   own `config.ini`.
-- `gui/` and `demo/` are consumers of the enhance pipeline. They import `df` /
-  `libdf`; they never re-implement DSP or model loading.
+- `demo/` is a consumer of the enhance pipeline. It imports `libdf`; it never
+  re-implements DSP or model loading. The planned WaveFix Studio app consumes
+  the pipeline through the `wavefix` CLI subprocess contract (spec section 5.4).
 - `models/` is the single source of pretrained weights. The Python side resolves
   them through the appdirs cache (`~/.cache/DeepFilterNet`); the Rust side embeds
   the ONNX export at build time (`libDF/src/tract.rs`).
