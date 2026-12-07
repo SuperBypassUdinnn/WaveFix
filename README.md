@@ -1,7 +1,39 @@
-# DeepFilterNet
-A Low Complexity Speech Enhancement Framework for Full-Band Audio (48kHz) using on Deep Filtering.
+# WaveFix
 
-![deepfilternet3](https://user-images.githubusercontent.com/16517898/225623209-a54fea75-ca00-404c-a394-c91d2d1146d2.svg)
+Speech and audio restoration: denoise, restoration/fix (dereverb and repair), and
+separation, delivered through an agent-facing CLI (`wavefix`) and a modern desktop
+GUI (WaveFix Studio).
+
+WaveFix is a hard fork of
+[DeepFilterNet](https://github.com/Rikorose/DeepFilterNet) (MIT) by Hendrik
+Schröter. The DeepFilterNet3 speech enhancement core remains the first bundled
+model; the architecture is being generalized behind a model adapter interface and
+registry so strong third-party models become first-class citizens. See
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and the
+[design spec](docs/superpowers/specs/2026-12-06-wavefix-hardfork-design.md).
+
+**Status**: early development (0.1.0). The `wavefix` CLI and WaveFix Studio are
+being built on the
+[sub-project A plan](docs/superpowers/plans/2026-12-07-wavefix-foundation-subproject-a.md);
+today the DeepFilterNet3 pipeline is usable through the interfaces below.
+
+## Attribution
+
+- DeepFilterNet core, models, and papers by Hendrik Schröter (Rikorose), MIT:
+  - *DeepFilterNet: Perceptually Motivated Real-Time Speech Enhancement* -
+    https://arxiv.org/abs/2305.08227
+  - *DeepFilterNet2: Towards Real-Time Speech Enhancement on Embedded Devices
+    for Full-Band Audio* - https://arxiv.org/abs/2205.05474
+  - *DeepFilterNet: A Low Complexity Speech Enhancement Framework for
+    Full-Band Audio based on Deep Filtering* - https://arxiv.org/abs/2110.05588
+- Separation capability research builds on the Ultimate Vocal Remover and
+  Music-Source-Separation-Training ecosystems.
+
+---
+
+# Legacy / upstream documentation (DeepFilterNet)
+
+A Low Complexity Speech Enhancement Framework for Full-Band Audio (48kHz) using on Deep Filtering.
 
 For PipeWire integration as a virtual noise suppression microphone look [here](https://github.com/Rikorose/DeepFilterNet/blob/main/ladspa/README.md).
 
