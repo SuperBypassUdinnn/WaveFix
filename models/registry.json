@@ -31,6 +31,17 @@
     "venv_python": "research/venvs/demucs/bin/python"
   },
   {
+    "name": "dereverb-bs-roformer",
+    "task": "enhance",
+    "adapter": "subprocess",
+    "weights": "/home/superbypassudin/.clone/Github/fadhlur-alaudin86/ultimatevocalremovergui/models/MDX_Net_Models/dereverb_bs_roformer_anvuew_sdr_22.5050.ckpt",
+    "license": "research-only (UVR; model asset license unconfirmed, no upstream LICENSE file)",
+    "version": "1.0.0",
+    "isolation": "subprocess",
+    "runner": "research/scripts/roformer_runner.py",
+    "venv_python": "research/venvs/roformer/bin/python"
+  },
+  {
     "name": "roformer-sep",
     "task": "separate",
     "adapter": "subprocess",

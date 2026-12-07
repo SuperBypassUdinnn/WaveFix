@@ -1,0 +1,1098 @@
+{
+  "schema": "wavefix.r2.v1",
+  "generated_at": "2026-12-07T22:37:30Z",
+  "host": "UdinCachyOS",
+  "runs": [
+    {
+      "manifest": "/home/superbypassudin/.clone/Github/SuperBypassUdinnn/WaveFix/research/manifests/bundled.json",
+      "manifest_sha256": "56dc999034bf8c432f9ab16bbe3bdbe8c4c60c83fb7f67243fcfa77000e4d8ba",
+      "device_requested": "cpu",
+      "results": [
+        {
+          "chain": "melband-denoise -> dereverb-bs-roformer",
+          "fixture": "bundled",
+          "si_sdr_db": 14.8325,
+          "dnsmos_ovrl": 3.4181,
+          "rtf": 5.0997,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "melband-denoise",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            },
+            {
+              "model": "dereverb-bs-roformer",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "manifest": "/home/superbypassudin/.clone/Github/SuperBypassUdinnn/WaveFix/research/manifests/curated.json",
+      "manifest_sha256": "be8be3a1e4785cd29ead90a3c33309a026886ef733a1f89d560e07b7768b64d7",
+      "device_requested": "cpu",
+      "results": [
+        {
+          "chain": "melband-denoise -> dereverb-bs-roformer",
+          "fixture": "curated-enhance-001",
+          "si_sdr_db": 13.1897,
+          "dnsmos_ovrl": 3.2178,
+          "rtf": 5.3614,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "melband-denoise",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            },
+            {
+              "model": "dereverb-bs-roformer",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            }
+          ]
+        },
+        {
+          "chain": "melband-denoise -> dereverb-bs-roformer",
+          "fixture": "curated-enhance-002",
+          "si_sdr_db": 10.591,
+          "dnsmos_ovrl": 3.1715,
+          "rtf": 5.3901,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "melband-denoise",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            },
+            {
+              "model": "dereverb-bs-roformer",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            }
+          ]
+        },
+        {
+          "chain": "melband-denoise -> dereverb-bs-roformer",
+          "fixture": "curated-enhance-003",
+          "si_sdr_db": 19.7298,
+          "dnsmos_ovrl": 3.4138,
+          "rtf": 5.5524,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "melband-denoise",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            },
+            {
+              "model": "dereverb-bs-roformer",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            }
+          ]
+        },
+        {
+          "chain": "melband-denoise -> dereverb-bs-roformer",
+          "fixture": "curated-enhance-004",
+          "si_sdr_db": 6.9592,
+          "dnsmos_ovrl": 2.8348,
+          "rtf": 5.4025,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "melband-denoise",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            },
+            {
+              "model": "dereverb-bs-roformer",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            }
+          ]
+        },
+        {
+          "chain": "melband-denoise -> dereverb-bs-roformer",
+          "fixture": "curated-enhance-005",
+          "si_sdr_db": 16.7972,
+          "dnsmos_ovrl": 3.662,
+          "rtf": 5.4219,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "melband-denoise",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            },
+            {
+              "model": "dereverb-bs-roformer",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            }
+          ]
+        },
+        {
+          "chain": "melband-denoise -> dereverb-bs-roformer",
+          "fixture": "curated-enhance-006",
+          "si_sdr_db": 15.8484,
+          "dnsmos_ovrl": 3.312,
+          "rtf": 5.4484,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "melband-denoise",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            },
+            {
+              "model": "dereverb-bs-roformer",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            }
+          ]
+        },
+        {
+          "chain": "melband-denoise -> dereverb-bs-roformer",
+          "fixture": "curated-enhance-007",
+          "si_sdr_db": 14.1541,
+          "dnsmos_ovrl": 3.3394,
+          "rtf": 5.5027,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "melband-denoise",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            },
+            {
+              "model": "dereverb-bs-roformer",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            }
+          ]
+        },
+        {
+          "chain": "melband-denoise -> dereverb-bs-roformer",
+          "fixture": "curated-enhance-008",
+          "si_sdr_db": 11.3184,
+          "dnsmos_ovrl": 3.4386,
+          "rtf": 5.5269,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "melband-denoise",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            },
+            {
+              "model": "dereverb-bs-roformer",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            }
+          ]
+        },
+        {
+          "chain": "melband-denoise -> dereverb-bs-roformer",
+          "fixture": "curated-enhance-009",
+          "si_sdr_db": 19.1288,
+          "dnsmos_ovrl": 3.5927,
+          "rtf": 5.7353,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "melband-denoise",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            },
+            {
+              "model": "dereverb-bs-roformer",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            }
+          ]
+        },
+        {
+          "chain": "melband-denoise -> dereverb-bs-roformer",
+          "fixture": "curated-enhance-010",
+          "si_sdr_db": 12.5207,
+          "dnsmos_ovrl": 2.6599,
+          "rtf": 5.6037,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "melband-denoise",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            },
+            {
+              "model": "dereverb-bs-roformer",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            }
+          ]
+        },
+        {
+          "chain": "melband-denoise -> dereverb-bs-roformer",
+          "fixture": "curated-enhance-011",
+          "si_sdr_db": 16.4262,
+          "dnsmos_ovrl": 3.7414,
+          "rtf": 5.4967,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "melband-denoise",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            },
+            {
+              "model": "dereverb-bs-roformer",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            }
+          ]
+        },
+        {
+          "chain": "melband-denoise -> dereverb-bs-roformer",
+          "fixture": "curated-enhance-012",
+          "si_sdr_db": 16.4331,
+          "dnsmos_ovrl": 3.4801,
+          "rtf": 5.4812,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "melband-denoise",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            },
+            {
+              "model": "dereverb-bs-roformer",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            }
+          ]
+        },
+        {
+          "chain": "melband-denoise -> dereverb-bs-roformer",
+          "fixture": "curated-sep-001",
+          "si_sdr_db": null,
+          "dnsmos_ovrl": 3.5485,
+          "rtf": 5.4234,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "melband-denoise",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            },
+            {
+              "model": "dereverb-bs-roformer",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            }
+          ]
+        },
+        {
+          "chain": "melband-denoise -> dereverb-bs-roformer",
+          "fixture": "curated-sep-002",
+          "si_sdr_db": null,
+          "dnsmos_ovrl": 3.3017,
+          "rtf": 5.415,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "melband-denoise",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            },
+            {
+              "model": "dereverb-bs-roformer",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "manifest": "/home/superbypassudin/.clone/Github/SuperBypassUdinnn/WaveFix/research/manifests/bundled.json",
+      "manifest_sha256": "56dc999034bf8c432f9ab16bbe3bdbe8c4c60c83fb7f67243fcfa77000e4d8ba",
+      "device_requested": "cpu",
+      "results": [
+        {
+          "chain": "melband-denoise",
+          "fixture": "bundled",
+          "si_sdr_db": 14.8304,
+          "dnsmos_ovrl": 3.4116,
+          "rtf": 2.3561,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "melband-denoise",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "manifest": "/home/superbypassudin/.clone/Github/SuperBypassUdinnn/WaveFix/research/manifests/curated.json",
+      "manifest_sha256": "be8be3a1e4785cd29ead90a3c33309a026886ef733a1f89d560e07b7768b64d7",
+      "device_requested": "cpu",
+      "results": [
+        {
+          "chain": "melband-denoise",
+          "fixture": "curated-enhance-001",
+          "si_sdr_db": 13.1904,
+          "dnsmos_ovrl": 3.2276,
+          "rtf": 2.4518,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "melband-denoise",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            }
+          ]
+        },
+        {
+          "chain": "melband-denoise",
+          "fixture": "curated-enhance-002",
+          "si_sdr_db": 9.3357,
+          "dnsmos_ovrl": 3.1134,
+          "rtf": 2.4886,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "melband-denoise",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            }
+          ]
+        },
+        {
+          "chain": "melband-denoise",
+          "fixture": "curated-enhance-003",
+          "si_sdr_db": 19.7388,
+          "dnsmos_ovrl": 3.4116,
+          "rtf": 2.5118,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "melband-denoise",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            }
+          ]
+        },
+        {
+          "chain": "melband-denoise",
+          "fixture": "curated-enhance-004",
+          "si_sdr_db": 6.9562,
+          "dnsmos_ovrl": 2.8333,
+          "rtf": 2.4939,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "melband-denoise",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            }
+          ]
+        },
+        {
+          "chain": "melband-denoise",
+          "fixture": "curated-enhance-005",
+          "si_sdr_db": 16.8005,
+          "dnsmos_ovrl": 3.6847,
+          "rtf": 2.4863,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "melband-denoise",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            }
+          ]
+        },
+        {
+          "chain": "melband-denoise",
+          "fixture": "curated-enhance-006",
+          "si_sdr_db": 14.6691,
+          "dnsmos_ovrl": 3.3105,
+          "rtf": 2.4966,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "melband-denoise",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            }
+          ]
+        },
+        {
+          "chain": "melband-denoise",
+          "fixture": "curated-enhance-007",
+          "si_sdr_db": 14.1526,
+          "dnsmos_ovrl": 3.3338,
+          "rtf": 2.487,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "melband-denoise",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            }
+          ]
+        },
+        {
+          "chain": "melband-denoise",
+          "fixture": "curated-enhance-008",
+          "si_sdr_db": 10.0707,
+          "dnsmos_ovrl": 3.4475,
+          "rtf": 2.6664,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "melband-denoise",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            }
+          ]
+        },
+        {
+          "chain": "melband-denoise",
+          "fixture": "curated-enhance-009",
+          "si_sdr_db": 19.1031,
+          "dnsmos_ovrl": 3.5872,
+          "rtf": 2.4988,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "melband-denoise",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            }
+          ]
+        },
+        {
+          "chain": "melband-denoise",
+          "fixture": "curated-enhance-010",
+          "si_sdr_db": 12.2563,
+          "dnsmos_ovrl": 2.6521,
+          "rtf": 2.4813,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "melband-denoise",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            }
+          ]
+        },
+        {
+          "chain": "melband-denoise",
+          "fixture": "curated-enhance-011",
+          "si_sdr_db": 16.4213,
+          "dnsmos_ovrl": 3.7429,
+          "rtf": 2.4994,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "melband-denoise",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            }
+          ]
+        },
+        {
+          "chain": "melband-denoise",
+          "fixture": "curated-enhance-012",
+          "si_sdr_db": 15.6239,
+          "dnsmos_ovrl": 3.448,
+          "rtf": 2.4881,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "melband-denoise",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            }
+          ]
+        },
+        {
+          "chain": "melband-denoise",
+          "fixture": "curated-sep-001",
+          "si_sdr_db": null,
+          "dnsmos_ovrl": 3.557,
+          "rtf": 2.496,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "melband-denoise",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            }
+          ]
+        },
+        {
+          "chain": "melband-denoise",
+          "fixture": "curated-sep-002",
+          "si_sdr_db": null,
+          "dnsmos_ovrl": 3.3223,
+          "rtf": 2.4731,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "melband-denoise",
+              "device_effective": "cpu",
+              "sample_rate": 44100
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "manifest": "/home/superbypassudin/.clone/Github/SuperBypassUdinnn/WaveFix/research/manifests/bundled.json",
+      "manifest_sha256": "56dc999034bf8c432f9ab16bbe3bdbe8c4c60c83fb7f67243fcfa77000e4d8ba",
+      "device_requested": "cuda:0",
+      "results": [
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "bundled",
+          "si_sdr_db": 20.0149,
+          "dnsmos_ovrl": 3.6054,
+          "rtf": 0.1204,
+          "duration_s": 10.5956,
+          "device_effective": "cuda:0",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cuda:0",
+              "sample_rate": 48000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "manifest": "/home/superbypassudin/.clone/Github/SuperBypassUdinnn/WaveFix/research/manifests/curated.json",
+      "manifest_sha256": "be8be3a1e4785cd29ead90a3c33309a026886ef733a1f89d560e07b7768b64d7",
+      "device_requested": "cuda:0",
+      "results": [
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "curated-enhance-001",
+          "si_sdr_db": 11.5808,
+          "dnsmos_ovrl": 3.019,
+          "rtf": 0.1643,
+          "duration_s": 5.0,
+          "device_effective": "cuda:0",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cuda:0",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "curated-enhance-002",
+          "si_sdr_db": 6.2009,
+          "dnsmos_ovrl": 3.3639,
+          "rtf": 0.0344,
+          "duration_s": 5.0,
+          "device_effective": "cuda:0",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cuda:0",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "curated-enhance-003",
+          "si_sdr_db": 17.6201,
+          "dnsmos_ovrl": 3.389,
+          "rtf": 0.012,
+          "duration_s": 5.0,
+          "device_effective": "cuda:0",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cuda:0",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "curated-enhance-004",
+          "si_sdr_db": 15.9431,
+          "dnsmos_ovrl": 3.5388,
+          "rtf": 0.0365,
+          "duration_s": 5.0,
+          "device_effective": "cuda:0",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cuda:0",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "curated-enhance-005",
+          "si_sdr_db": 14.8429,
+          "dnsmos_ovrl": 3.2131,
+          "rtf": 0.0117,
+          "duration_s": 5.0,
+          "device_effective": "cuda:0",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cuda:0",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "curated-enhance-006",
+          "si_sdr_db": 13.1023,
+          "dnsmos_ovrl": 3.5196,
+          "rtf": 0.0598,
+          "duration_s": 5.0,
+          "device_effective": "cuda:0",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cuda:0",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "curated-enhance-007",
+          "si_sdr_db": 12.0812,
+          "dnsmos_ovrl": 2.8558,
+          "rtf": 0.0118,
+          "duration_s": 5.0,
+          "device_effective": "cuda:0",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cuda:0",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "curated-enhance-008",
+          "si_sdr_db": 8.4461,
+          "dnsmos_ovrl": 3.6949,
+          "rtf": 0.0644,
+          "duration_s": 5.0,
+          "device_effective": "cuda:0",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cuda:0",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "curated-enhance-009",
+          "si_sdr_db": 17.148,
+          "dnsmos_ovrl": 3.4373,
+          "rtf": 0.0117,
+          "duration_s": 5.0,
+          "device_effective": "cuda:0",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cuda:0",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "curated-enhance-010",
+          "si_sdr_db": 2.9099,
+          "dnsmos_ovrl": 3.4945,
+          "rtf": 0.0375,
+          "duration_s": 5.0,
+          "device_effective": "cuda:0",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cuda:0",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "curated-enhance-011",
+          "si_sdr_db": 13.8756,
+          "dnsmos_ovrl": 3.5314,
+          "rtf": 0.012,
+          "duration_s": 5.0,
+          "device_effective": "cuda:0",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cuda:0",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "curated-enhance-012",
+          "si_sdr_db": 13.0162,
+          "dnsmos_ovrl": 3.6456,
+          "rtf": 0.0388,
+          "duration_s": 5.0,
+          "device_effective": "cuda:0",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cuda:0",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "curated-sep-001",
+          "si_sdr_db": null,
+          "dnsmos_ovrl": 3.4657,
+          "rtf": 0.0119,
+          "duration_s": 5.0,
+          "device_effective": "cuda:0",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cuda:0",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "curated-sep-002",
+          "si_sdr_db": null,
+          "dnsmos_ovrl": 3.7019,
+          "rtf": 0.0398,
+          "duration_s": 5.0,
+          "device_effective": "cuda:0",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cuda:0",
+              "sample_rate": 48000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "manifest": "/home/superbypassudin/.clone/Github/SuperBypassUdinnn/WaveFix/research/manifests/bundled.json",
+      "manifest_sha256": "56dc999034bf8c432f9ab16bbe3bdbe8c4c60c83fb7f67243fcfa77000e4d8ba",
+      "device_requested": "cpu",
+      "results": [
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "bundled",
+          "si_sdr_db": 20.0149,
+          "dnsmos_ovrl": 3.6054,
+          "rtf": 0.0229,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "manifest": "/home/superbypassudin/.clone/Github/SuperBypassUdinnn/WaveFix/research/manifests/curated.json",
+      "manifest_sha256": "be8be3a1e4785cd29ead90a3c33309a026886ef733a1f89d560e07b7768b64d7",
+      "device_requested": "cpu",
+      "results": [
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "curated-enhance-001",
+          "si_sdr_db": 11.5808,
+          "dnsmos_ovrl": 3.019,
+          "rtf": 0.0211,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "curated-enhance-002",
+          "si_sdr_db": 6.2009,
+          "dnsmos_ovrl": 3.3639,
+          "rtf": 0.0171,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "curated-enhance-003",
+          "si_sdr_db": 17.6201,
+          "dnsmos_ovrl": 3.389,
+          "rtf": 0.0199,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "curated-enhance-004",
+          "si_sdr_db": 15.9431,
+          "dnsmos_ovrl": 3.5388,
+          "rtf": 0.0166,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "curated-enhance-005",
+          "si_sdr_db": 14.8429,
+          "dnsmos_ovrl": 3.2131,
+          "rtf": 0.0243,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "curated-enhance-006",
+          "si_sdr_db": 13.1023,
+          "dnsmos_ovrl": 3.5196,
+          "rtf": 0.0168,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "curated-enhance-007",
+          "si_sdr_db": 12.0812,
+          "dnsmos_ovrl": 2.8558,
+          "rtf": 0.0171,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "curated-enhance-008",
+          "si_sdr_db": 8.4461,
+          "dnsmos_ovrl": 3.6949,
+          "rtf": 0.0178,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "curated-enhance-009",
+          "si_sdr_db": 17.1479,
+          "dnsmos_ovrl": 3.4373,
+          "rtf": 0.0167,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "curated-enhance-010",
+          "si_sdr_db": 2.9099,
+          "dnsmos_ovrl": 3.4945,
+          "rtf": 0.0216,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "curated-enhance-011",
+          "si_sdr_db": 13.8756,
+          "dnsmos_ovrl": 3.5314,
+          "rtf": 0.0185,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "curated-enhance-012",
+          "si_sdr_db": 13.0162,
+          "dnsmos_ovrl": 3.6456,
+          "rtf": 0.0174,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "curated-sep-001",
+          "si_sdr_db": null,
+          "dnsmos_ovrl": 3.4657,
+          "rtf": 0.0174,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "curated-sep-002",
+          "si_sdr_db": null,
+          "dnsmos_ovrl": 3.7019,
+          "rtf": 0.0176,
+          "duration_s": 5.0,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
