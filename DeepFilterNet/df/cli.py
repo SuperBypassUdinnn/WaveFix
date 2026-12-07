@@ -8,9 +8,12 @@
 #   adapter.process_chunk per chunk (progress events) -> concat -> resample
 #   back -> encode by output suffix -> sidecar metrics JSON. Events go to
 #   stdout when --json is set; human-readable progress goes to stderr otherwise.
+#   The `models` family reads the registry (list) and resolves one model
+#   (info: weights path via ensure_weights, sample rate, device support).
 # Key Components: main(argv), run(), emit(), write_sidecar(), _cmd_enhance(),
-#   _build_adapter(), _fail(); stable exit codes (0 ok, 2 usage, 3 model,
-#   4 I/O, 5 cancelled) and ERR_* error codes.
+#   _cmd_models(), _cmd_models_list(), _cmd_models_info(), _build_adapter(),
+#   _fail(); stable exit codes (0 ok, 2 usage, 3 model, 4 I/O, 5 cancelled)
+#   and ERR_* error codes.
 
 from __future__ import annotations
 
@@ -31,6 +34,7 @@ from df.chunker import plan_chunks
 from df.adapters.registry import (
     RegistryError,
     ensure_weights,
+    load_registry,
     resolve_model,
 )
 from df.device import resolve_device
@@ -434,11 +438,95 @@ def _cmd_enhance(args) -> int:
     return EXIT_OK
 
 
+class _InfoArgs:
+    """Throwaway namespace for adapter construction without CLI args."""
+
+    pf = False
+    atten_lim = None
+
+
+def _cmd_models(args) -> int:
+    """`wavefix models` dispatch: list | info."""
+    if args.subcommand == "list":
+        return _cmd_models_list(args)
+    if args.subcommand == "info":
+        return _cmd_models_info(args)
+    return EXIT_USAGE
+
+
+def _cmd_models_list(args) -> int:
+    """List registered models: one line per model (name task license isolation)."""
+    json_mode = bool(args.json)
+    rows = [
+        {
+            "name": spec.name,
+            "task": spec.task,
+            "license": spec.license,
+            "isolation": spec.isolation,
+        }
+        for spec in load_registry()
+    ]
+    if json_mode:
+        print(json.dumps(rows, ensure_ascii=False))
+    else:
+        for row in rows:
+            print(
+                f"{row['name']}  {row['task']}  {row['license']}  {row['isolation']}"
+            )
+    return EXIT_OK
+
+
+def _cmd_models_info(args) -> int:
+    """Detail for one model: weights path (via ensure_weights), sample rate,
+    device support. Unknown name exits 3 with ERR_MODEL.
+    """
+    json_mode = bool(args.json)
+    try:
+        spec = resolve_model(args.name)
+    except RegistryError as error:
+        return _fail("ERR_MODEL", str(error), json_mode)
+
+    weights = ensure_weights(spec)
+    adapter = _build_adapter(spec, _InfoArgs())
+    info = {
+        "name": spec.name,
+        "task": spec.task,
+        "license": spec.license,
+        "isolation": spec.isolation,
+        "version": spec.version,
+        "weights": weights,
+        "sample_rate": adapter.info.sample_rate,
+        "device_support": list(adapter.info.device_support),
+    }
+    if json_mode:
+        print(json.dumps(info, ensure_ascii=False))
+    else:
+        for key in (
+            "name",
+            "task",
+            "license",
+            "isolation",
+            "version",
+            "weights",
+            "sample_rate",
+            "device_support",
+        ):
+            print(f"{key}: {info[key]}")
+    return EXIT_OK
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the wavefix argument parser (enhance core; more later)."""
     parser = argparse.ArgumentParser(prog="wavefix")
     sub = parser.add_subparsers(dest="command")
     enhance = sub.add_parser("enhance", help="enhance noisy audio files")
+    models = sub.add_parser("models", help="model registry queries")
+    models_sub = models.add_subparsers(dest="subcommand", required=True)
+    models_list = models_sub.add_parser("list", help="list registered models")
+    models_list.add_argument("--json", action="store_true", help="JSON output")
+    models_info = models_sub.add_parser("info", help="show detail for one model")
+    models_info.add_argument("name", type=str, help="model name")
+    models_info.add_argument("--json", action="store_true", help="JSON output")
     enhance.add_argument("input", type=str, nargs="?", default=None, help="input audio file (single-file mode)")
     enhance.add_argument("--input-dir", type=str, default=None, help="directory of input audio files (batch mode)")
     enhance.add_argument(
@@ -470,6 +558,8 @@ def main(argv: list[str] | None = None) -> int:
         return EXIT_USAGE
     if args.command == "enhance":
         return _cmd_enhance(args)
+    if args.command == "models":
+        return _cmd_models(args)
     return EXIT_USAGE
 
 
