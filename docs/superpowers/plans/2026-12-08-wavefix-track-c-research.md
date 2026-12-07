@@ -130,8 +130,8 @@
 **Interfaces:**
 - Produces: downloaded weights under `~/.cache/WaveFix/models/<candidate-id>/` for: `bs-roformer-denoise` (exact source pinned at download time in the script header; MSST-community release), `gtcrn` (official repo weights). FullSubNet/DCCRN/MossFormer2 rows stay `planned` (wave 2 stretch — explicitly out of R1 scope if their license checks stall).
 
-- [ ] **Step 1:** For each candidate: locate the official weights URL + license, record both in the download script header AND `LICENSES.md` BEFORE downloading; download with checksum note; flip CANDIDATES.md status to `acquired`.
-- [ ] **Step 2:** Commit the scripts + ledger updates (weights stay out of git): `chore(research): acquire bs-roformer-denoise and gtcrn weights with license records`.
+- [x] **Step 1:** For each candidate: locate the official weights URL + license, record both in the download script header AND `LICENSES.md` BEFORE downloading; download with checksum note; flip CANDIDATES.md status to `acquired`.
+- [x] **Step 2:** Commit the scripts + ledger updates (weights stay out of git): `chore(research): acquire bs-roformer-denoise and gtcrn weights with license records`.
 
 ### Task C-6: Separation adapters (Demucs + local roformer separation)
 
