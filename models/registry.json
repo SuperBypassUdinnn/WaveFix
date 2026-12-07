@@ -1,0 +1,11 @@
+[
+  {
+    "name": "DeepFilterNet3",
+    "task": "enhance",
+    "adapter": "dfn3",
+    "weights": null,
+    "license": "MIT",
+    "version": "0.5.7",
+    "isolation": "in_process"
+  }
+]
