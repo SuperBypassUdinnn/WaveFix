@@ -1,5 +1,9 @@
 import os
+import shutil
+import subprocess
+import tempfile
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Dict, Optional, Tuple, Union
 
 import numpy as np
@@ -54,6 +58,14 @@ except ImportError:
         # torchaudio 2.11 uses modern constants; keep them consistent
         SINC = "sinc_interp_hann"
         KAISER = "sinc_interp_kaiser"
+
+
+class AudioError(Exception):
+    """Raised when audio decoding or encoding fails at the ffmpeg I/O boundary.
+
+    The message carries the tail of ffmpeg's stderr so the failure reason is
+    visible without parsing the full ffmpeg log.
+    """
 
 
 def load_audio(
@@ -242,3 +254,54 @@ def get_test_sample(sr: int = 48000) -> Tensor:
         path = os.path.join(dir, file_path)
     sample, _ = load_audio(path, sr=sr)
     return sample
+
+
+def _ffmpeg_stderr_tail(result: subprocess.CompletedProcess, lines: int = 8) -> str:
+    text = (result.stderr or b"").decode(errors="replace").strip()
+    return "\n".join(text.splitlines()[-lines:]) or "<no stderr>"
+
+
+def ensure_wav_input(path: Path, workdir: Path) -> Path:
+    """Return ``path`` unchanged when it is a .wav (any case); otherwise
+    ffmpeg-decode it into ``workdir/<stem>.wav``.
+
+    Raises:
+        AudioError: if ffmpeg is missing or decoding fails; the message carries
+            the tail of ffmpeg's stderr.
+    """
+    src = Path(path)
+    if src.suffix.lower() == ".wav":
+        return src
+    if shutil.which("ffmpeg") is None:
+        raise AudioError("ffmpeg binary not found on PATH")
+    workdir.mkdir(parents=True, exist_ok=True)
+    out = workdir / (src.stem + ".wav")
+    result = subprocess.run(["ffmpeg", "-y", "-i", str(src), str(out)], capture_output=True)
+    if result.returncode != 0:
+        raise AudioError(f"ffmpeg decode failed for '{src}': {_ffmpeg_stderr_tail(result)}")
+    return out
+
+
+def encode_output(audio: Tensor, sr: int, out_path: Path) -> Path:
+    """Save ``audio`` at sample rate ``sr`` to ``out_path``.
+
+    ``.wav`` (any case) is written with :func:`save_audio`; any other suffix is
+    written to a temporary wav and ffmpeg-encoded to ``out_path`` by suffix.
+
+    Raises:
+        AudioError: if ffmpeg is missing or encoding fails; the message carries
+            the tail of ffmpeg's stderr.
+    """
+    out = Path(out_path)
+    if out.suffix.lower() == ".wav":
+        save_audio(str(out), audio, sr)
+        return out
+    if shutil.which("ffmpeg") is None:
+        raise AudioError("ffmpeg binary not found on PATH")
+    with tempfile.TemporaryDirectory() as td:
+        tmp_wav = Path(td) / "temp.wav"
+        save_audio(str(tmp_wav), audio, sr)
+        result = subprocess.run(["ffmpeg", "-y", "-i", str(tmp_wav), str(out)], capture_output=True)
+        if result.returncode != 0:
+            raise AudioError(f"ffmpeg encode failed for '{out}': {_ffmpeg_stderr_tail(result)}")
+    return out
