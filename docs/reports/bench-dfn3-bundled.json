@@ -1,0 +1,12 @@
+{
+  "results": [
+    {
+      "model": "DeepFilterNet3",
+      "fixture": "bundled",
+      "si_sdr_db": 20.0149,
+      "rtf": 0.1308,
+      "duration_s": 10.5956,
+      "device_effective": "cuda:0"
+    }
+  ]
+}

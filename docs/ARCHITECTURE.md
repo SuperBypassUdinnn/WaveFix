@@ -97,3 +97,5 @@ FFmpeg boundary helpers live in `df/io.py`: `ensure_wav_input(path, workdir)` re
 ### 6.1 Metrics (harness note)
 
 Metric computation consumed by the Task 15 bench harness lives in `df/eval/`: `si_sdr` is implemented dependency-free in `df/eval/metrics.py`, while `pesq_score`, `stoi_score` and `dnsmos_score` are thin optional wrappers that raise `MetricUnavailable` when pesq/pystoi/onnxruntime are missing. `available_metrics()` always includes `si_sdr` and adds optional metrics only when importable; `df/eval/` falls under the `DeepFilterNet/df/**` architecture contract codePaths.
+
+Bench harness (Task 15): `df/eval/fixtures.py` provides `Fixture` and `load_fixtures()` for the `bench_fixtures.json` manifest (array of `{name, noisy, clean}` relative to the manifest dir); `df.cli.run_bench()` drives in-process enhancement per (model, fixture), collecting si_sdr (ref=clean, est=enhanced, rounded to 4 decimals; infinite serialized as `"inf"` since JSON has no Infinity) and RTF, and `wavefix bench` writes the report JSON `{"results": [...]}` plus a markdown table. `df/eval/` and `df/cli.py` fall under the `DeepFilterNet/df/**` architecture contract codePaths.

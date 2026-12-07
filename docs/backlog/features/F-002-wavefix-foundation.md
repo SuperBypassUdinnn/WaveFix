@@ -29,7 +29,7 @@ committed DFN3 baseline report.
 - [ ] Task 12: batch, manifest, sidecars.
 - [ ] Task 13: `models` subcommands + `wavefix` entry point.
 - [ ] Task 14: metrics module.
-- [ ] Task 15: fixture loader + `bench` + baseline report.
+- [x] Task 15: fixture loader + `bench` + baseline report.
 - [ ] Task 16: wrap-up verification + feature log completion.
 
 ## 3. Objective Verification Matrix
@@ -38,3 +38,4 @@ committed DFN3 baseline report.
 | :--- | :--- | :--- |
 | `pytest tests -q -m "not slow"` | PASS (baseline) | recorded at Task 0; updated per task |
 | `.venv/bin/python scripts/verify_pipeline.py --fast` | PASS (baseline) | gate for every task |
+| `wavefix bench` (DFN3, auto, bundled assets) | si_sdr 20.0149 dB, RTF 0.1308, duration 10.5956 s, device cuda:0 | committed at docs/reports/bench-dfn3-bundled.json |

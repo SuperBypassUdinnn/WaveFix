@@ -1,7 +1,7 @@
 # Purpose: `wavefix` command-line interface — the agent-facing command surface
 #   for WaveFix (spec section 5.4). Task 10 core: the `enhance` command with a
-#   machine-readable JSON-lines protocol; `models`/`bench` subcommands arrive
-#   in later tasks.
+#   machine-readable JSON-lines protocol; `models` subcommands and the Task 15
+#   `bench` evaluation harness are also dispatched here.
 # Data & Logic Flow: argv -> argparse -> per-file job: registry model
 #   resolution -> device resolution (GPU-first auto with CPU fallback) ->
 #   ffmpeg input decode -> load/resample to 48 kHz -> file-level chunk plan ->
@@ -10,10 +10,12 @@
 #   stdout when --json is set; human-readable progress goes to stderr otherwise.
 #   The `models` family reads the registry (list) and resolves one model
 #   (info: weights path via ensure_weights, sample rate, device support).
+#   `bench` runs in-process enhancement per (model, fixture), collects si_sdr
+#   (ref=clean, est=enhanced) and RTF, and writes a report JSON.
 # Key Components: main(argv), run(), emit(), write_sidecar(), _cmd_enhance(),
-#   _cmd_models(), _cmd_models_list(), _cmd_models_info(), _build_adapter(),
-#   _fail(); stable exit codes (0 ok, 2 usage, 3 model, 4 I/O, 5 cancelled)
-#   and ERR_* error codes.
+#   run_bench(), _cmd_bench(), _cmd_models(), _cmd_models_list(),
+#   _cmd_models_info(), _build_adapter(), _fail(); stable exit codes (0 ok, 2
+#   usage, 3 model, 4 I/O, 5 cancelled) and ERR_* error codes.
 
 from __future__ import annotations
 
@@ -39,6 +41,8 @@ from df.adapters.registry import (
 )
 from df.device import resolve_device
 from df.enhance import ModelParams
+from df.eval import si_sdr
+from df.eval.fixtures import load_fixtures
 from df.io import AudioError, ensure_wav_input, encode_output, load_audio, resample
 
 EXIT_OK = 0
@@ -344,6 +348,101 @@ def _enhance_one(args, spec, device, weights, adapter, device_effective, input_p
         workdir.rmdir()
 
 
+class _BenchArgs:
+    """Throwaway namespace for adapter construction without CLI args."""
+
+    pf = False
+    atten_lim = None
+
+
+def _bench_enhance_one(adapter, audio, sr: int) -> tuple:
+    """Enhance ``audio`` ([C, T] tensor at ``sr``) in-process, reusing the
+    enhance job's chunk loop. Returns (enhanced_tensor, rtf, duration_s)."""
+    chunks = plan_chunks(audio.shape[-1], sr, "auto", 60)
+    pieces: list = []
+    total = 0.0
+    for start, end in chunks:
+        t0 = time.time()
+        chunk = audio[:, start:end].numpy().astype(np.float32)
+        out_chunk = adapter.process_chunk(chunk)
+        elapsed = time.time() - t0
+        total += elapsed
+        pieces.append(np.asarray(out_chunk, dtype=np.float32))
+    enhanced = torch.from_numpy(np.concatenate(pieces, axis=-1))
+    duration_s = audio.shape[-1] / sr
+    rtf = total / duration_s if duration_s else 0.0
+    return enhanced, rtf, duration_s
+
+
+def _mono(tensor) -> np.ndarray:
+    """Collapse a [C, T] tensor to a 1-D float64 numpy array (channel 0)."""
+    array = tensor.numpy().astype(np.float64)
+    if array.ndim > 1:
+        array = array[0]
+    return array.reshape(-1)
+
+
+def _si_sdr_db(clean, enhanced) -> float | str:
+    """SI-SDR dB between clean and enhanced, trimmed to the shorter length.
+
+    Returns ``round(value, 4)`` for finite values, or the string ``"inf"`` when
+    the estimate is an exact scaled copy of the reference (JSON has no
+    Infinity literal; strict parsers reject it).
+    """
+    ref = _mono(clean)
+    est = _mono(enhanced)
+    n = min(ref.shape[0], est.shape[0])
+    ref, est = ref[:n], est[:n]
+    value = si_sdr(ref, est)
+    if value == float("inf"):
+        return "inf"
+    return round(value, 4)
+
+
+def run_bench(models: list, fixture_dir: Path, device: str, out: Path) -> dict:
+    """Run in-process bench over ``models`` x fixtures and write report JSON.
+
+    Returns ``{"results": [{"model", "fixture", "si_sdr_db", "rtf",
+    "duration_s", "device_effective"}]}``. Unknown model names raise
+    ``RegistryError``; invalid device specs raise ``ValueError``.
+    """
+    fixture_dir = Path(fixture_dir)
+    out = Path(out)
+    fixtures = load_fixtures(fixture_dir / "bench_fixtures.json")
+    device_resolved = resolve_device(device)
+    results: list = []
+    for model_name in models:
+        spec = resolve_model(model_name)
+        weights = ensure_weights(spec)
+        if not Path(weights).is_dir():
+            raise RegistryError(f"weights not found at {weights}")
+        adapter, device_effective = _load_with_fallback(
+            spec, _BenchArgs(), False, uuid.uuid4().hex[:12], str(device_resolved)
+        )
+        try:
+            sr = _df_sr()
+            for fixture in fixtures:
+                noisy, meta = load_audio(str(fixture.noisy), sr=sr)
+                clean, _ = load_audio(str(fixture.clean), sr=sr)
+                enhanced, rtf, duration_s = _bench_enhance_one(adapter, noisy, sr)
+                results.append(
+                    {
+                        "model": spec.name,
+                        "fixture": fixture.name,
+                        "si_sdr_db": _si_sdr_db(clean, enhanced),
+                        "rtf": round(rtf, 4),
+                        "duration_s": round(duration_s, 4),
+                        "device_effective": device_effective,
+                    }
+                )
+        finally:
+            adapter.close()
+    report = {"results": results}
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+    return report
+
+
 def _cmd_enhance(args) -> int:
     """Enhance one input file, or a directory/manifest batch of files.
 
@@ -438,6 +537,34 @@ def _cmd_enhance(args) -> int:
     return EXIT_OK
 
 
+def _cmd_bench(args) -> int:
+    """`wavefix bench`: run in-process enhancement bench over fixtures.
+
+    Prints a markdown comparison table (human mode) or the report JSON
+    (--json), and always writes the report file to ``-o``/``--out``.
+    """
+    json_mode = bool(args.json)
+    try:
+        report = run_bench(args.models, Path(args.fixtures), args.device, Path(args.out))
+    except RegistryError as error:
+        return _fail("ERR_MODEL", str(error), json_mode)
+    except ValueError as error:
+        return _fail("ERR_USAGE", str(error), json_mode)
+    if json_mode:
+        print(json.dumps(report, ensure_ascii=False))
+    else:
+        print("| model | fixture | si_sdr_db | rtf | duration_s | device_effective |")
+        print("| --- | --- | --- | --- | --- | --- |")
+        for row in report["results"]:
+            si = row["si_sdr_db"]
+            si_text = si if isinstance(si, str) else f"{si:.4f}"
+            print(
+                f"| {row['model']} | {row['fixture']} | {si_text} | {row['rtf']:.4f} | "
+                f"{row['duration_s']:.4f} | {row['device_effective']} |"
+            )
+    return EXIT_OK
+
+
 class _InfoArgs:
     """Throwaway namespace for adapter construction without CLI args."""
 
@@ -527,6 +654,12 @@ def build_parser() -> argparse.ArgumentParser:
     models_info = models_sub.add_parser("info", help="show detail for one model")
     models_info.add_argument("name", type=str, help="model name")
     models_info.add_argument("--json", action="store_true", help="JSON output")
+    bench = sub.add_parser("bench", help="run evaluation bench over fixtures")
+    bench.add_argument("--fixtures", type=str, required=True, help="fixture directory containing bench_fixtures.json")
+    bench.add_argument("--models", type=str, nargs="+", required=True, help="model names to bench")
+    bench.add_argument("--device", type=str, default="auto", help="auto|cpu|cuda:N")
+    bench.add_argument("--json", action="store_true", help="JSON output")
+    bench.add_argument("-o", "--out", type=str, required=True, help="report JSON file")
     enhance.add_argument("input", type=str, nargs="?", default=None, help="input audio file (single-file mode)")
     enhance.add_argument("--input-dir", type=str, default=None, help="directory of input audio files (batch mode)")
     enhance.add_argument(
@@ -560,6 +693,8 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_enhance(args)
     if args.command == "models":
         return _cmd_models(args)
+    if args.command == "bench":
+        return _cmd_bench(args)
     return EXIT_USAGE
 
 
