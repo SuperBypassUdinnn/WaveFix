@@ -1,0 +1,39 @@
+name: CI Quality Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    name: Governance pipeline (fast) + dead-code scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Python linters and test tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install ruff vulture pytest
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - name: Run quality verification pipeline (fast)
+        run: python3 scripts/verify_pipeline.py --fast
+      - name: Verify planning & backlog parity
+        run: python3 scripts/sync_backlog_status.py --check
+
+# Scope notes:
+# - Heavy Rust fmt/clippy/test matrices already live in rust_lint.yml, Python
+#   flake8/black/isort in python_lint.yml, and model output tests in test_df.yml.
+#   This gate runs the repository verification pipeline in fast mode so every PR
+#   exercises the governance, documentation-drift, and dead-code (warning) checks
+#   without duplicating those matrices.
+# - Escalate this job to full `verify_pipeline.py` (blocking vulture, cargo
+#   clippy/test, E2E) once the managed test environments from the GUI/CLI epic land.
