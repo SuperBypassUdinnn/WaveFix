@@ -32,6 +32,7 @@ Canonical repository governance contract for OpenCode and Antigravity AI agents.
 
 - Backend/Scripts (Python): `pytest -q`, `ruff check .`, `ruff format --check .`
 - Automated Pipeline Gate: `python3 scripts/verify_pipeline.py --fast` (fast iterations) or `python3 scripts/verify_pipeline.py` (full pre-PR)
+- Pipeline cargo steps: `cargo build --locked` (fast) / `cargo test --locked` (full); keep `Cargo.lock` in sync with `Cargo.toml` changes.
 - Backlog Parity Gate: `python3 scripts/sync_backlog_status.py --check`
 - Documentation Drift Gate: `python3 scripts/doc_drift_check.py --check`
 - Dead-Code Gate: `scripts/verify_pipeline.py` scans unused declarations and exports (golangci-lint `unused`, vulture, knip, dart analyzer, cppcheck `unusedFunction`, cargo clippy `-D warnings`) - warnings in `--fast`, blocking in full mode
