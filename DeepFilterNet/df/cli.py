@@ -31,8 +31,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from df.chunker import validate_chunk_size
-from df.chunker import plan_chunks
+from df.chunker import plan_chunks, validate_chunk_size
 from df.adapters.registry import (
     RegistryError,
     ensure_weights,

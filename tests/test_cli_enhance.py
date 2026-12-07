@@ -151,6 +151,41 @@ def test_no_args_returns_2(capsys) -> None:
     assert main([]) == 2
 
 
+def test_device_load_failure_returns_3(tmp_path: Path, capsys, monkeypatch) -> None:
+    """CUDA+CPU load failure surfaces as ERR_DEVICE (exit 3), not a raw traceback.
+
+    No weights guard: the fake adapter never loads, so ensure_weights only has to
+    resolve an existing bundled-model cache entry.
+    """
+
+    class _FailingAdapter:
+        def load(self, device):
+            raise RuntimeError("boom")
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr("df.cli._build_adapter", lambda spec, args: _FailingAdapter())
+    out = tmp_path / "enhanced.wav"
+    rc = main(
+        [
+            "enhance",
+            "assets/noisy_snr0.wav",
+            "-o",
+            str(out),
+            "-m",
+            "DeepFilterNet3",
+            "--json",
+            "--device",
+            "cpu",
+        ]
+    )
+    assert rc == 3
+    captured = capsys.readouterr()
+    events = _read_events(captured.out)
+    assert any(e.get("event") == "error" and e.get("code") == "ERR_DEVICE" for e in events)
+
+
 @requires_weights
 def test_cuda_oom_falls_back_to_cpu(tmp_path: Path, capsys, monkeypatch) -> None:
     """CUDA OOM during processing falls back to cpu with a warning event."""
