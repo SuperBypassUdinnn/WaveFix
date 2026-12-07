@@ -3,6 +3,7 @@ import math
 import os
 import random
 import subprocess
+from pathlib import Path
 from socket import gethostname
 from typing import Any, Optional, Set, Tuple, Union
 
@@ -231,15 +232,32 @@ def download_file(url: str, download_dir: str, extract: bool = False):
 
 def get_cache_dir():
     try:
-        from appdirs import user_cache_dir
+        import appdirs
 
-        return user_cache_dir("DeepFilterNet")
+        return appdirs.user_cache_dir("WaveFix")
     except ImportError:
         import sys
 
         if sys.platform == "linux":
-            return os.path.expanduser("~/.cache/DeepFilterNet/")
+            return os.path.expanduser("~/.cache/WaveFix/")
         else:
             raise ValueError(
                 "Could not get cache dir. Please install `appdirs` via `pip install appdirs`"
             )
+
+
+def legacy_cache_dir():
+    """Return the pre-fork DeepFilterNet cache dir when it exists on disk, else None."""
+    try:
+        import appdirs
+
+        path = Path(appdirs.user_cache_dir("DeepFilterNet"))
+    except ImportError:
+        import sys
+
+        if sys.platform != "linux":
+            raise ValueError(
+                "Could not get cache dir. Please install `appdirs` via `pip install appdirs`"
+            )
+        path = Path(os.path.expanduser("~/.cache/DeepFilterNet/"))
+    return str(path) if path.is_dir() else None

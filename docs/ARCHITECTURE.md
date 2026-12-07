@@ -40,8 +40,9 @@ Boundary rules:
   re-implements DSP or model loading. The planned WaveFix Studio app consumes
   the pipeline through the `wavefix` CLI subprocess contract (spec section 5.4).
 - `models/` is the single source of pretrained weights. The Python side resolves
-  them through the appdirs cache (`~/.cache/DeepFilterNet`); the Rust side embeds
-  the ONNX export at build time (`libDF/src/tract.rs`).
+  them through the appdirs cache (`~/.cache/WaveFix`, with read-fallback to the
+  legacy `~/.cache/DeepFilterNet`); the Rust side embeds the ONNX export at
+  build time (`libDF/src/tract.rs`).
 
 ## 3. Cross-Cutting Invariants
 
