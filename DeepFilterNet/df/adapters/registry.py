@@ -43,6 +43,8 @@ class ModelSpec:
     license: str
     version: str
     isolation: str
+    runner: str | None = None
+    venv_python: str | None = None
 
 
 def _spec_from_dict(data: dict) -> ModelSpec:
@@ -54,6 +56,8 @@ def _spec_from_dict(data: dict) -> ModelSpec:
         license=data["license"],
         version=data["version"],
         isolation=data["isolation"],
+        runner=data.get("runner"),
+        venv_python=data.get("venv_python"),
     )
 
 
@@ -116,6 +120,8 @@ def resolve_model(name_or_path: str) -> ModelSpec:
             license="",
             version="",
             isolation="in_process",
+            runner=None,
+            venv_python=None,
         )
 
     raise RegistryError(f"Unknown model {name_or_path!r}. Available models: {names}")
