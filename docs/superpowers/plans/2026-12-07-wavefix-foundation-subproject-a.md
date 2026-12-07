@@ -24,6 +24,9 @@
 - Tests live in `tests/` (fork suite; the pipeline runs `pytest tests -q -m "not slow"` with `PYTHONPATH=DeepFilterNet`). Model-loading tests run against the real DFN3 weights already in the local cache.
 - Commits: Conventional Commits, plain text, concise. Work happens on branch `feature/A-wavefix-foundation`.
 - Full-mode `verify_pipeline.py` is not green (vulture upstream findings, F-001 section 4); the gate for every task is `--fast` plus the task's own tests.
+- After the Cargo.lock refresh (commit `a9a0654`), the pipeline's cargo invocations
+  switch to `--locked` (build and test) so any future lock drift fails loudly
+  instead of being silently re-resolved.
 
 ## Review Focus
 
