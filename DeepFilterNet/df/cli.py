@@ -81,9 +81,16 @@ def write_sidecar(out_path: Path, meta: dict) -> Path:
     return path
 
 
-def _fail(code: str, message: str, json_mode: bool) -> int:
-    """Emit an error event and return the mapped exit code."""
-    emit({"event": "error", "code": code, "message": message}, json_mode)
+def _fail(code: str, message: str, json_mode: bool, file: str | None = None) -> int:
+    """Emit an error event and return the mapped exit code.
+
+    When ``file`` is given (batch mode) the event carries a ``"file"`` key so
+    consumers can attribute the error to a specific input.
+    """
+    event = {"event": "error", "code": code, "message": message}
+    if file is not None:
+        event["file"] = file
+    emit(event, json_mode)
     return {
         "ERR_USAGE": EXIT_USAGE,
         "ERR_MODEL": EXIT_MODEL,
@@ -134,55 +141,77 @@ def _load_with_fallback(spec, args, json_mode, job_id, device_str):
         return adapter, "cpu"
 
 
-def _cmd_enhance(args) -> int:
-    """Enhance one input file; single chunk-plan pass (Task 11 adds cancel)."""
+def _output_path_for(args, input_path: str, is_batch: bool) -> Path:
+    """Output path for one batch input.
+
+    In batch mode ``-o`` is an output directory and outputs are named
+    ``<stem>_enhanced.wav``. In single-file mode ``-o`` is the output file
+    itself. Without ``-o`` the output sits next to the input.
+    """
+    src = Path(input_path)
+    if args.out:
+        if is_batch:
+            return Path(args.out) / (src.stem + "_enhanced.wav")
+        return Path(args.out)
+    return src.with_name(src.stem + "_enhanced.wav")
+
+
+def _enhance_one(args, spec, device, weights, adapter, device_effective, input_path, out_path, cancel) -> int:
+    """Enhance one input file (per-file job). Returns a stable exit code.
+
+    Single-file mode and batch mode both route through here. A single bad
+    file emits ``error`` (with ``"file"``) and returns EXIT_IO; the caller
+    decides whether the batch continues.
+    """
     json_mode = bool(args.json)
     job_id = uuid.uuid4().hex[:12]
-    input_path = Path(args.input)
-
-    try:
-        spec = resolve_model(args.model)
-    except RegistryError as error:
-        return _fail("ERR_MODEL", str(error), json_mode)
-
-    try:
-        device = resolve_device(args.device)
-    except ValueError as error:
-        return _fail("ERR_USAGE", f"invalid --device {args.device!r}: {error}", json_mode)
-
-    try:
-        weights = ensure_weights(spec)
-    except RegistryError as error:
-        return _fail("ERR_MODEL", str(error), json_mode)
-    if not Path(weights).is_dir():
-        return _fail("ERR_MODEL", f"weights not found at {weights}", json_mode)
+    input_path = Path(input_path)
 
     if not input_path.is_file():
-        return _fail("ERR_IO", f"input file not found: {input_path}", json_mode)
-    out_path = Path(args.out) if args.out else input_path.with_name(
-        input_path.stem + "_enhanced.wav"
-    )
+        return _fail("ERR_IO", f"input file not found: {input_path}", json_mode, file=str(input_path))
+
     try:
         out_path.parent.mkdir(parents=True, exist_ok=True)
     except OSError as error:
-        return _fail("ERR_IO", f"cannot create output dir for {out_path}: {error}",
-                     json_mode)
+        return _fail("ERR_IO", f"cannot create output dir for {out_path}: {error}", json_mode, file=str(input_path))
 
     workdir = Path(tempfile.mkdtemp(prefix="wavefix-"))
     try:
         # The adapter load brings the model config up (df.config), which the
         # later _df_sr()/load_audio calls depend on.
-        adapter, device_effective = _load_with_fallback(
-            spec, args, json_mode, job_id, str(device)
-        )
         try:
             wav = ensure_wav_input(input_path, workdir)
         except AudioError as error:
-            return _fail("ERR_IO", str(error), json_mode)
+            return _fail("ERR_IO", str(error), json_mode, file=str(input_path))
         try:
             audio, meta = load_audio(str(wav), sr=_df_sr())
         except AudioError as error:
-            return _fail("ERR_IO", str(error), json_mode)
+            # A bad input still reports a per-file job_started, then the error.
+            emit(
+                {
+                    "event": "job_started",
+                    "job_id": job_id,
+                    "input": str(input_path),
+                    "model": spec.name,
+                    "device_effective": device_effective,
+                    "total_chunks": 0,
+                },
+                json_mode,
+            )
+            return _fail("ERR_IO", str(error), json_mode, file=str(input_path))
+        except Exception as error:  # corrupt / unreadable audio (e.g. torchaudio RuntimeError)
+            emit(
+                {
+                    "event": "job_started",
+                    "job_id": job_id,
+                    "input": str(input_path),
+                    "model": spec.name,
+                    "device_effective": device_effective,
+                    "total_chunks": 0,
+                },
+                json_mode,
+            )
+            return _fail("ERR_IO", f"cannot read {input_path}: {error}", json_mode, file=str(input_path))
 
         if args.chunk == "auto":
             mode, size_s = "auto", 60
@@ -190,7 +219,7 @@ def _cmd_enhance(args) -> int:
             try:
                 size_s = validate_chunk_size(int(args.chunk))
             except ValueError as error:
-                return _fail("ERR_USAGE", str(error), json_mode)
+                return _fail("ERR_USAGE", str(error), json_mode, file=str(input_path))
             mode = "preset"
         chunks = plan_chunks(audio.shape[-1], _df_sr(), mode, size_s)
 
@@ -208,7 +237,6 @@ def _cmd_enhance(args) -> int:
 
         pieces: list[np.ndarray] = []
         total = 0
-        cancel = {"flag": False}
 
         def _sigint_handler(signum, frame):
             cancel["flag"] = True
@@ -217,7 +245,7 @@ def _cmd_enhance(args) -> int:
         try:
             for index, (start, end) in enumerate(chunks):
                 if cancel["flag"]:
-                    return _fail("ERR_CANCELLED", "cancelled by user", json_mode)
+                    return _fail("ERR_CANCELLED", "cancelled by user", json_mode, file=str(input_path))
                 emit(
                     {
                         "event": "progress",
@@ -262,7 +290,7 @@ def _cmd_enhance(args) -> int:
                     json_mode,
                 )
             if cancel["flag"]:
-                return _fail("ERR_CANCELLED", "cancelled by user", json_mode)
+                return _fail("ERR_CANCELLED", "cancelled by user", json_mode, file=str(input_path))
             enhanced = torch.from_numpy(np.concatenate(pieces, axis=-1))
             out_audio = resample(enhanced, _df_sr(), meta.sample_rate)
             encode_output(out_audio, meta.sample_rate, out_path)
@@ -297,19 +325,113 @@ def _cmd_enhance(args) -> int:
             )
             return EXIT_OK
         except KeyboardInterrupt:
-            return _fail("ERR_CANCELLED", "cancelled by user", json_mode)
+            return _fail("ERR_CANCELLED", "cancelled by user", json_mode, file=str(input_path))
         finally:
             signal.signal(signal.SIGINT, previous_handler)
     except AudioError as error:
-        return _fail("ERR_IO", str(error), json_mode)
+        return _fail("ERR_IO", str(error), json_mode, file=str(input_path))
     except FileNotFoundError as error:
-        return _fail("ERR_IO", str(error), json_mode)
+        return _fail("ERR_IO", str(error), json_mode, file=str(input_path))
     except OSError as error:
-        return _fail("ERR_IO", str(error), json_mode)
+        return _fail("ERR_IO", str(error), json_mode, file=str(input_path))
     finally:
         for stale in workdir.glob("*"):
             stale.unlink(missing_ok=True)
         workdir.rmdir()
+
+
+def _cmd_enhance(args) -> int:
+    """Enhance one input file, or a directory/manifest batch of files.
+
+    Modes (exactly one must be given):
+      - single file:       positional ``input``
+      - directory batch:   ``--input-dir DIR``
+      - manifest batch:    ``--manifest FILE`` (JSON array, relative to manifest dir)
+
+    Returns EXIT_OK when every file succeeded, EXIT_IO if any I/O error
+    occurred, EXIT_CANCELLED if the batch was cancelled.
+    """
+    json_mode = bool(args.json)
+
+    try:
+        spec = resolve_model(args.model)
+    except RegistryError as error:
+        return _fail("ERR_MODEL", str(error), json_mode)
+
+    try:
+        device = resolve_device(args.device)
+    except ValueError as error:
+        return _fail("ERR_USAGE", f"invalid --device {args.device!r}: {error}", json_mode)
+
+    try:
+        weights = ensure_weights(spec)
+    except RegistryError as error:
+        return _fail("ERR_MODEL", str(error), json_mode)
+    if not Path(weights).is_dir():
+        return _fail("ERR_MODEL", f"weights not found at {weights}", json_mode)
+
+    # Resolve the input list for the chosen mode.
+    inputs: list[str] = []
+    if args.input_dir and args.manifest:
+        return _fail("ERR_USAGE", "use either --input-dir or --manifest, not both", json_mode)
+    if args.input_dir:
+        in_dir = Path(args.input_dir)
+        if not in_dir.is_dir():
+            return _fail("ERR_IO", f"input directory not found: {in_dir}", json_mode)
+        inputs = [str(p) for p in sorted(in_dir.iterdir()) if p.is_file()]
+    elif args.manifest:
+        manifest_path = Path(args.manifest)
+        if not manifest_path.is_file():
+            return _fail("ERR_IO", f"manifest not found: {manifest_path}", json_mode)
+        try:
+            entries = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError) as error:
+            return _fail("ERR_IO", f"cannot read manifest {manifest_path}: {error}", json_mode)
+        if not isinstance(entries, list):
+            return _fail("ERR_IO", f"manifest must be a JSON array: {manifest_path}", json_mode)
+        base = manifest_path.parent
+        inputs = [str(base / entry) for entry in entries]
+    elif args.input is not None:
+        inputs = [args.input]
+    else:
+        return _fail("ERR_USAGE", "provide an input file, --input-dir, or --manifest", json_mode)
+
+    if not inputs:
+        return _fail("ERR_USAGE", "no input files to enhance", json_mode)
+
+    # Load the adapter once; reused by every per-file job.
+    try:
+        adapter, device_effective = _load_with_fallback(
+            spec, args, json_mode, uuid.uuid4().hex[:12], str(device)
+        )
+    except _DeviceError as error:
+        return _fail("ERR_DEVICE", str(error), json_mode)
+
+    cancel = {"flag": False}
+    previous_handler = signal.signal(signal.SIGINT, lambda signum, frame: cancel.__setitem__("flag", True))
+    try:
+        is_batch = bool(args.input_dir or args.manifest)
+        any_io_error = False
+        for input_path in inputs:
+            if cancel["flag"]:
+                break
+            out_path = _output_path_for(args, input_path, is_batch)
+            rc = _enhance_one(
+                args, spec, device, weights, adapter, device_effective,
+                input_path, out_path, cancel,
+            )
+            if rc == EXIT_CANCELLED:
+                return EXIT_CANCELLED
+            if rc == EXIT_IO:
+                any_io_error = True
+    finally:
+        signal.signal(signal.SIGINT, previous_handler)
+
+    if cancel["flag"]:
+        return EXIT_CANCELLED
+    if any_io_error:
+        return EXIT_IO
+    return EXIT_OK
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -317,8 +439,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="wavefix")
     sub = parser.add_subparsers(dest="command")
     enhance = sub.add_parser("enhance", help="enhance noisy audio files")
-    enhance.add_argument("input", type=str, help="input audio file")
-    enhance.add_argument("-o", "--out", type=str, default=None, help="output file")
+    enhance.add_argument("input", type=str, nargs="?", default=None, help="input audio file (single-file mode)")
+    enhance.add_argument("--input-dir", type=str, default=None, help="directory of input audio files (batch mode)")
+    enhance.add_argument(
+        "--manifest", type=str, default=None, help="JSON array of input paths, relative to the manifest's directory"
+    )
+    enhance.add_argument("-o", "--out", type=str, default=None, help="output file, or output directory in batch mode")
     enhance.add_argument("-m", "--model", type=str, default="DeepFilterNet3")
     enhance.add_argument(
         "--device", type=str, default="auto", help="auto|cpu|cuda:N"
