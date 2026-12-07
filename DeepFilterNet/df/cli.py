@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import signal
 import sys
 import tempfile
 import time
@@ -207,8 +208,16 @@ def _cmd_enhance(args) -> int:
 
         pieces: list[np.ndarray] = []
         total = 0
+        cancel = {"flag": False}
+
+        def _sigint_handler(signum, frame):
+            cancel["flag"] = True
+
+        previous_handler = signal.signal(signal.SIGINT, _sigint_handler)
         try:
             for index, (start, end) in enumerate(chunks):
+                if cancel["flag"]:
+                    return _fail("ERR_CANCELLED", "cancelled by user", json_mode)
                 emit(
                     {
                         "event": "progress",
@@ -252,42 +261,45 @@ def _cmd_enhance(args) -> int:
                     },
                     json_mode,
                 )
+            if cancel["flag"]:
+                return _fail("ERR_CANCELLED", "cancelled by user", json_mode)
+            enhanced = torch.from_numpy(np.concatenate(pieces, axis=-1))
+            out_audio = resample(enhanced, _df_sr(), meta.sample_rate)
+            encode_output(out_audio, meta.sample_rate, out_path)
+            duration_s = audio.shape[-1] / _df_sr()
+            rtf = total / duration_s if duration_s else 0.0
+            sidecar = write_sidecar(
+                out_path,
+                {
+                    "model": spec.name,
+                    "weights": weights,
+                    "device_effective": device_effective,
+                    "duration_s": round(duration_s, 4),
+                    "rtf": round(rtf, 4),
+                    "sample_rate": int(meta.sample_rate),
+                    "chunks": len(chunks),
+                    "finished_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                },
+            )
+            emit(
+                {
+                    "event": "result_final",
+                    "job_id": job_id,
+                    "input": str(input_path),
+                    "output": str(out_path),
+                    "model": spec.name,
+                    "device_effective": device_effective,
+                    "duration_s": round(duration_s, 4),
+                    "rtf": round(rtf, 4),
+                    "sidecar": str(sidecar),
+                },
+                json_mode,
+            )
+            return EXIT_OK
         except KeyboardInterrupt:
             return _fail("ERR_CANCELLED", "cancelled by user", json_mode)
-
-        enhanced = torch.from_numpy(np.concatenate(pieces, axis=-1))
-        out_audio = resample(enhanced, _df_sr(), meta.sample_rate)
-        encode_output(out_audio, meta.sample_rate, out_path)
-        duration_s = audio.shape[-1] / _df_sr()
-        rtf = total / duration_s if duration_s else 0.0
-        sidecar = write_sidecar(
-            out_path,
-            {
-                "model": spec.name,
-                "weights": weights,
-                "device_effective": device_effective,
-                "duration_s": round(duration_s, 4),
-                "rtf": round(rtf, 4),
-                "sample_rate": int(meta.sample_rate),
-                "chunks": len(chunks),
-                "finished_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-            },
-        )
-        emit(
-            {
-                "event": "result_final",
-                "job_id": job_id,
-                "input": str(input_path),
-                "output": str(out_path),
-                "model": spec.name,
-                "device_effective": device_effective,
-                "duration_s": round(duration_s, 4),
-                "rtf": round(rtf, 4),
-                "sidecar": str(sidecar),
-            },
-            json_mode,
-        )
-        return EXIT_OK
+        finally:
+            signal.signal(signal.SIGINT, previous_handler)
     except AudioError as error:
         return _fail("ERR_IO", str(error), json_mode)
     except FileNotFoundError as error:

@@ -66,7 +66,9 @@ approved spec lands:
 
 - **CLI inference service**: a stable agent-facing command surface with explicit
   device selection (GPU-first, CPU fallback), chunking controls, and structured
-  output.
+  output (per-chunk `progress`/`chunk_done` events; SIGINT sets a cancel flag
+  checked at chunk boundaries, yielding exit 5 / `ERR_CANCELLED` without
+  writing output or sidecar).
 - **GUI**: rebuilt on a modern framework with agent-drivable accessibility
   (native accessibility tree, scriptable inspection; no screenshot-only
   verification), consuming the same core pipeline as the CLI.
