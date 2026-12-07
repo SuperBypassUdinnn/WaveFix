@@ -72,3 +72,9 @@ approved spec lands:
   verification), consuming the same core pipeline as the CLI.
 - **Model registry**: pluggable model discovery and evaluation, with documented
   quality metrics above the bundled DeepFilterNet3 baseline.
+
+## 5. Core Architecture — Model Layer
+
+### 5.1 ModelAdapter protocol
+
+The single model contract is implemented in `df/adapters/`: `ModelInfo` carries model metadata (name, task, sample_rate, isolation, device_support, license, version) and `ModelAdapter` defines the `load(device)` / `process_chunk(chunk)` / `close()` interface consumed uniformly by the CLI, GUI, registry, and benchmark harness.
