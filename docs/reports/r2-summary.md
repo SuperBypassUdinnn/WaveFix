@@ -27,14 +27,14 @@ and report RTF + DNSMOS only.
 
 | Chain / model | Manifest | Device | si_sdr | DNSMOS | RTF |
 |---|---|---|---|---|---|
-| melband-denoise -> dereverb-bs-roformer | bundled | cpu | 14.8325 | 3.4181 | 5.1071 |
-| melband-denoise -> dereverb-bs-roformer | curated (avg) | cpu | 14.4247 | 3.3220 | 5.5221 |
-| melband-denoise | bundled | cpu | 14.8304 | 3.4116 | 2.4608 |
-| melband-denoise | curated (avg) | cpu | 14.0266 | 3.3161 | 2.5369 |
-| DeepFilterNet3 (baseline) | bundled | cuda:0 | 20.0149 | 3.6054 | 0.0838 |
-| DeepFilterNet3 (baseline) | bundled | cpu | 20.0149 | 3.6054 | 0.0209 |
-| DeepFilterNet3 (baseline) | curated (avg) | cuda:0 | 12.2306 | 3.3919 | 0.0430 |
-| DeepFilterNet3 (baseline) | curated (avg) | cpu | 12.2306 | 3.3919 | 0.0203 |
+| melband-denoise -> dereverb-bs-roformer | bundled | cpu | 14.8325 | 3.4181 | 5.0997 |
+| melband-denoise -> dereverb-bs-roformer | curated (avg) | cpu | 14.4247 | 3.3220 | 5.4936 |
+| melband-denoise | bundled | cpu | 14.8304 | 3.4116 | 2.3561 |
+| melband-denoise | curated (avg) | cpu | 14.0266 | 3.3161 | 2.5042 |
+| DeepFilterNet3 (baseline) | bundled | cuda:0 | 20.0149 | 3.6054 | 0.1204 |
+| DeepFilterNet3 (baseline) | bundled | cpu | 20.0149 | 3.6054 | 0.0229 |
+| DeepFilterNet3 (baseline) | curated (avg) | cuda:0 | 12.2306 | 3.3919 | 0.0412 |
+| DeepFilterNet3 (baseline) | curated (avg) | cpu | 12.2306 | 3.3919 | 0.0187 |
 
 ## 3. Reading
 
