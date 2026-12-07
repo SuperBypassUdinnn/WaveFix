@@ -12,8 +12,7 @@ registry so strong third-party models become first-class citizens. See
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and the
 [design spec](docs/superpowers/specs/2026-12-06-wavefix-hardfork-design.md).
 
-**Status**: early development (0.1.0). The `wavefix` CLI and WaveFix Studio are
-being built on the
+**Status**: early development (0.1.0). The `wavefix` CLI core is landing on the
 [sub-project A plan](docs/superpowers/plans/2026-12-07-wavefix-foundation-subproject-a.md);
 today the DeepFilterNet3 pipeline is usable through the interfaces below.
 

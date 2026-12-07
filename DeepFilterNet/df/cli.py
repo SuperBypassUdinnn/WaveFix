@@ -1,0 +1,345 @@
+# Purpose: `wavefix` command-line interface — the agent-facing command surface
+#   for WaveFix (spec section 5.4). Task 10 core: the `enhance` command with a
+#   machine-readable JSON-lines protocol; `models`/`bench` subcommands arrive
+#   in later tasks.
+# Data & Logic Flow: argv -> argparse -> per-file job: registry model
+#   resolution -> device resolution (GPU-first auto with CPU fallback) ->
+#   ffmpeg input decode -> load/resample to 48 kHz -> file-level chunk plan ->
+#   adapter.process_chunk per chunk (progress events) -> concat -> resample
+#   back -> encode by output suffix -> sidecar metrics JSON. Events go to
+#   stdout when --json is set; human-readable progress goes to stderr otherwise.
+# Key Components: main(argv), run(), emit(), write_sidecar(), _cmd_enhance(),
+#   _build_adapter(), _fail(); stable exit codes (0 ok, 2 usage, 3 model,
+#   4 I/O, 5 cancelled) and ERR_* error codes.
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import tempfile
+import time
+import uuid
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from df.chunker import validate_chunk_size
+from df.chunker import plan_chunks
+from df.adapters.registry import (
+    RegistryError,
+    ensure_weights,
+    resolve_model,
+)
+from df.device import resolve_device
+from df.enhance import ModelParams
+from df.io import AudioError, ensure_wav_input, encode_output, load_audio, resample
+
+EXIT_OK = 0
+EXIT_FATAL = 1
+EXIT_USAGE = 2
+EXIT_MODEL = 3
+EXIT_IO = 4
+EXIT_CANCELLED = 5
+
+def _df_sr() -> int:
+    """Internal sample rate, resolved lazily (config loads at first use)."""
+    return ModelParams().sr
+
+
+def emit(event: dict, json_mode: bool) -> None:
+    """Emit one protocol line: JSON to stdout, human text to stderr."""
+    if json_mode:
+        print(json.dumps(event, ensure_ascii=False), flush=True)
+        return
+    kind = event.get("event")
+    if kind == "error":
+        print(f"error: [{event.get('code')}] {event.get('message')}", file=sys.stderr)
+    elif kind == "progress":
+        print(
+            f"{event.get('percent', 0):5.1f}% "
+            f"(chunk {event.get('chunk_index') + 1}/{event.get('total_chunks')})",
+            file=sys.stderr,
+        )
+    elif kind == "result_final":
+        print(
+            f"done: {event.get('output')} (rtf {event.get('rtf'):.3f}, "
+            f"device {event.get('device_effective')})",
+            file=sys.stderr,
+        )
+    else:
+        print(f"{kind}: {json.dumps({k: v for k, v in event.items() if k != 'event'})}",
+              file=sys.stderr)
+
+
+def write_sidecar(out_path: Path, meta: dict) -> Path:
+    """Write the per-file metrics sidecar next to the enhanced output."""
+    path = Path(str(out_path) + ".wavefix.json")
+    path.write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
+    return path
+
+
+def _fail(code: str, message: str, json_mode: bool) -> int:
+    """Emit an error event and return the mapped exit code."""
+    emit({"event": "error", "code": code, "message": message}, json_mode)
+    return {
+        "ERR_USAGE": EXIT_USAGE,
+        "ERR_MODEL": EXIT_MODEL,
+        "ERR_IO": EXIT_IO,
+        "ERR_CANCELLED": EXIT_CANCELLED,
+        "ERR_DEVICE": EXIT_MODEL,
+    }[code]
+
+
+class _DeviceError(Exception):
+    """Raised when model loading fails without a fallback path."""
+
+
+def _build_adapter(spec, args):
+    """Construct the concrete adapter named by the registry spec."""
+    from df.adapters.dfn3 import DFN3Adapter
+
+    if spec.adapter == "dfn3":
+        return DFN3Adapter(
+            post_filter=bool(args.pf), atten_lim_db=args.atten_lim
+        )
+    raise RegistryError(f"unknown adapter type {spec.adapter!r} for {spec.name!r}")
+
+
+def _load_with_fallback(spec, args, json_mode, job_id, device_str):
+    """Load the adapter on device_str; CUDA failures fall back to CPU.
+
+    Returns (adapter, device_effective) or raises _DeviceError with the
+    ERR_DEVICE message when even CPU cannot load.
+    """
+    adapter = _build_adapter(spec, args)
+    try:
+        adapter.load(device_str)
+        return adapter, device_str
+    except Exception as error:  # noqa: BLE001 - any CUDA init failure falls back
+        if not device_str.startswith("cuda"):
+            raise _DeviceError(f"model load failed on {device_str}: {error}")
+        emit(
+            {
+                "event": "warning",
+                "code": "WARN_DEVICE_FALLBACK",
+                "message": f"device {device_str} failed ({error}); falling back to cpu",
+            },
+            json_mode,
+        )
+        adapter = _build_adapter(spec, args)
+        adapter.load("cpu")
+        return adapter, "cpu"
+
+
+def _cmd_enhance(args) -> int:
+    """Enhance one input file; single chunk-plan pass (Task 11 adds cancel)."""
+    json_mode = bool(args.json)
+    job_id = uuid.uuid4().hex[:12]
+    input_path = Path(args.input)
+
+    try:
+        spec = resolve_model(args.model)
+    except RegistryError as error:
+        return _fail("ERR_MODEL", str(error), json_mode)
+
+    try:
+        device = resolve_device(args.device)
+    except ValueError as error:
+        return _fail("ERR_USAGE", f"invalid --device {args.device!r}: {error}", json_mode)
+
+    try:
+        weights = ensure_weights(spec)
+    except RegistryError as error:
+        return _fail("ERR_MODEL", str(error), json_mode)
+    if not Path(weights).is_dir():
+        return _fail("ERR_MODEL", f"weights not found at {weights}", json_mode)
+
+    if not input_path.is_file():
+        return _fail("ERR_IO", f"input file not found: {input_path}", json_mode)
+    out_path = Path(args.out) if args.out else input_path.with_name(
+        input_path.stem + "_enhanced.wav"
+    )
+    try:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+    except OSError as error:
+        return _fail("ERR_IO", f"cannot create output dir for {out_path}: {error}",
+                     json_mode)
+
+    workdir = Path(tempfile.mkdtemp(prefix="wavefix-"))
+    try:
+        # The adapter load brings the model config up (df.config), which the
+        # later _df_sr()/load_audio calls depend on.
+        adapter, device_effective = _load_with_fallback(
+            spec, args, json_mode, job_id, str(device)
+        )
+        try:
+            wav = ensure_wav_input(input_path, workdir)
+        except AudioError as error:
+            return _fail("ERR_IO", str(error), json_mode)
+        try:
+            audio, meta = load_audio(str(wav), sr=_df_sr())
+        except AudioError as error:
+            return _fail("ERR_IO", str(error), json_mode)
+
+        if args.chunk == "auto":
+            mode, size_s = "auto", 60
+        else:
+            try:
+                size_s = validate_chunk_size(int(args.chunk))
+            except ValueError as error:
+                return _fail("ERR_USAGE", str(error), json_mode)
+            mode = "preset"
+        chunks = plan_chunks(audio.shape[-1], _df_sr(), mode, size_s)
+
+        emit(
+            {
+                "event": "job_started",
+                "job_id": job_id,
+                "input": str(input_path),
+                "model": spec.name,
+                "device_effective": device_effective,
+                "total_chunks": len(chunks),
+            },
+            json_mode,
+        )
+
+        pieces: list[np.ndarray] = []
+        total = 0
+        try:
+            for index, (start, end) in enumerate(chunks):
+                emit(
+                    {
+                        "event": "progress",
+                        "job_id": job_id,
+                        "chunk_index": index,
+                        "total_chunks": len(chunks),
+                        "percent": (index / len(chunks)) * 100.0,
+                    },
+                    json_mode,
+                )
+                chunk = audio[:, start:end].numpy().astype(np.float32)
+                t0 = time.time()
+                try:
+                    out_chunk = adapter.process_chunk(chunk)
+                except torch.cuda.OutOfMemoryError as error:
+                    if not device_effective.startswith("cuda"):
+                        raise
+                    emit(
+                        {
+                            "event": "warning",
+                            "code": "WARN_DEVICE_FALLBACK",
+                            "message": f"cuda OOM ({error}); falling back to cpu",
+                        },
+                        json_mode,
+                    )
+                    adapter.close()
+                    adapter = _build_adapter(spec, args)
+                    adapter.load("cpu")
+                    device_effective = "cpu"
+                    out_chunk = adapter.process_chunk(chunk)
+                elapsed = time.time() - t0
+                chunk_seconds = (end - start) / _df_sr()
+                total += elapsed
+                pieces.append(np.asarray(out_chunk, dtype=np.float32))
+                emit(
+                    {
+                        "event": "chunk_done",
+                        "job_id": job_id,
+                        "chunk_index": index,
+                        "rtf": elapsed / chunk_seconds if chunk_seconds else 0.0,
+                    },
+                    json_mode,
+                )
+        except KeyboardInterrupt:
+            return _fail("ERR_CANCELLED", "cancelled by user", json_mode)
+
+        enhanced = torch.from_numpy(np.concatenate(pieces, axis=-1))
+        out_audio = resample(enhanced, _df_sr(), meta.sample_rate)
+        encode_output(out_audio, meta.sample_rate, out_path)
+        duration_s = audio.shape[-1] / _df_sr()
+        rtf = total / duration_s if duration_s else 0.0
+        sidecar = write_sidecar(
+            out_path,
+            {
+                "model": spec.name,
+                "weights": weights,
+                "device_effective": device_effective,
+                "duration_s": round(duration_s, 4),
+                "rtf": round(rtf, 4),
+                "sample_rate": int(meta.sample_rate),
+                "chunks": len(chunks),
+                "finished_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            },
+        )
+        emit(
+            {
+                "event": "result_final",
+                "job_id": job_id,
+                "input": str(input_path),
+                "output": str(out_path),
+                "model": spec.name,
+                "device_effective": device_effective,
+                "duration_s": round(duration_s, 4),
+                "rtf": round(rtf, 4),
+                "sidecar": str(sidecar),
+            },
+            json_mode,
+        )
+        return EXIT_OK
+    except AudioError as error:
+        return _fail("ERR_IO", str(error), json_mode)
+    except FileNotFoundError as error:
+        return _fail("ERR_IO", str(error), json_mode)
+    except OSError as error:
+        return _fail("ERR_IO", str(error), json_mode)
+    finally:
+        for stale in workdir.glob("*"):
+            stale.unlink(missing_ok=True)
+        workdir.rmdir()
+
+
+def build_parser() -> argparse.ArgumentParser:
+    """Build the wavefix argument parser (enhance core; more later)."""
+    parser = argparse.ArgumentParser(prog="wavefix")
+    sub = parser.add_subparsers(dest="command")
+    enhance = sub.add_parser("enhance", help="enhance noisy audio files")
+    enhance.add_argument("input", type=str, help="input audio file")
+    enhance.add_argument("-o", "--out", type=str, default=None, help="output file")
+    enhance.add_argument("-m", "--model", type=str, default="DeepFilterNet3")
+    enhance.add_argument(
+        "--device", type=str, default="auto", help="auto|cpu|cuda:N"
+    )
+    enhance.add_argument(
+        "--chunk", type=str, default="auto", help="auto|SECONDS (5..600)"
+    )
+    enhance.add_argument("--json", action="store_true", help="JSON-lines protocol")
+    enhance.add_argument("--atten-lim", type=int, default=None)
+    enhance.add_argument("--pf", action="store_true")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Entry point returning a stable process exit code."""
+    parser = build_parser()
+    try:
+        args = parser.parse_args(argv)
+    except SystemExit as error:
+        return int(error.code or EXIT_USAGE) if error.code else EXIT_USAGE
+    if args.command is None:
+        parser.print_usage(sys.stderr)
+        return EXIT_USAGE
+    if args.command == "enhance":
+        return _cmd_enhance(args)
+    return EXIT_USAGE
+
+
+def run() -> None:
+    """Console-script entry point."""
+    sys.exit(main())
+
+
+if __name__ == "__main__":
+    run()
+
