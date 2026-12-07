@@ -57,6 +57,12 @@ Boundary rules:
    tensors/arrays; global mutable state is forbidden in the enhance path.
 5. **E2E co-evolution.** Behavioral changes to the enhance pipeline update the
    GUI E2E suites and fixture expectations in the same change (see `AGENTS.md`).
+6. **Metric provider boundary.** Optional speech-quality metrics in
+   ``df.eval.metrics`` (DNSMOS via onnxruntime, PESQ via pesq) are lazy-import
+   wrappers that run in the isolated ``research/venvs/metrics`` venv
+   (``research/setup_metrics.sh``). The main venv stays dependency-free:
+   onnxruntime/pesq are never added to its requirements, and provider behavior
+   is verified through a subprocess shim invoking the metrics venv's python.
 
 ## 4. Planned Boundaries (roadmap)
 
