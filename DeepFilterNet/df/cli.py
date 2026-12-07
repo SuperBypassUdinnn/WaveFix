@@ -114,11 +114,14 @@ class _DeviceError(Exception):
 def _build_adapter(spec, args):
     """Construct the concrete adapter named by the registry spec."""
     from df.adapters.dfn3 import DFN3Adapter
+    from df.adapters.subprocess import SubprocessAdapter
 
     if spec.adapter == "dfn3":
         return DFN3Adapter(
             post_filter=bool(args.pf), atten_lim_db=args.atten_lim
         )
+    if spec.adapter == "subprocess":
+        return SubprocessAdapter(spec)
     raise RegistryError(f"unknown adapter type {spec.adapter!r} for {spec.name!r}")
 
 
@@ -469,7 +472,7 @@ def _cmd_enhance(args) -> int:
         weights = ensure_weights(spec)
     except RegistryError as error:
         return _fail("ERR_MODEL", str(error), json_mode)
-    if not Path(weights).is_dir():
+    if not Path(weights).exists():
         return _fail("ERR_MODEL", f"weights not found at {weights}", json_mode)
 
     # Resolve the input list for the chosen mode.

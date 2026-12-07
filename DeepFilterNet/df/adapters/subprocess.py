@@ -14,14 +14,19 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 import subprocess
+from pathlib import Path
 from typing import Any
 
 import numpy as np
 
 from df.adapters.base import ModelAdapter, ModelInfo
 from df.adapters.registry import ModelSpec
+from df.config import config
 from df.io import AudioError
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 class SubprocessAdapter(ModelAdapter):
@@ -37,6 +42,14 @@ class SubprocessAdapter(ModelAdapter):
                 "SubprocessAdapter requires spec.runner and spec.venv_python to be set"
             )
         self.spec = spec
+        runner = spec.runner
+        venv_python = spec.venv_python
+        if runner and not os.path.isabs(runner):
+            runner = str(REPO_ROOT / runner)
+        if venv_python and not os.path.isabs(venv_python):
+            venv_python = str(REPO_ROOT / venv_python)
+        self._runner = runner
+        self._venv_python = venv_python
         self.info = ModelInfo(
             spec.name,
             spec.task,
@@ -57,9 +70,13 @@ class SubprocessAdapter(ModelAdapter):
     def load(self, device: str) -> None:
         if self._alive:
             return
+        # The CLI resolves the internal sample rate via df.config.ModelParams,
+        # so ensure the df config is loaded (defaults) before any chunk is
+        # processed. DFN3's init_df does this; the subprocess runner does not.
+        config.use_defaults(allow_reload=True)
         try:
             self._proc = subprocess.Popen(
-                [self.spec.venv_python, self.spec.runner, "--load", "--device", device],
+                [self._venv_python, self._runner, "--load", "--device", device],
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
@@ -68,7 +85,7 @@ class SubprocessAdapter(ModelAdapter):
             )
         except OSError as exc:
             raise AudioError(
-                f"failed to spawn runner {self.spec.runner}: {exc}"
+                f"failed to spawn runner {self._runner}: {exc}"
             ) from exc
         self._device = device
         # Ack load so a dead runner surfaces immediately at load time; capture

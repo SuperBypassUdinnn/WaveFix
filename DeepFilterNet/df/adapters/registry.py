@@ -134,7 +134,9 @@ def ensure_weights(spec: ModelSpec) -> str:
     (config.ini or checkpoints/), else a one-time shutil.copytree from the
     legacy DeepFilterNet cache (<legacy>/<name>), else maybe_download_model.
     """
-    if spec.weights and os.path.isdir(spec.weights):
+    if spec.weights and os.path.exists(spec.weights):
+        # weights may be a single checkpoint file (e.g. a roformer ckpt) or a
+        # model directory; either is acceptable as the resolved weights location.
         return spec.weights
 
     weights_dir = os.path.join(get_cache_dir(), spec.name)

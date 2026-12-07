@@ -7,5 +7,16 @@
     "license": "MIT",
     "version": "0.5.7",
     "isolation": "in_process"
+  },
+  {
+    "name": "melband-denoise",
+    "task": "enhance",
+    "adapter": "subprocess",
+    "weights": "/home/superbypassudin/.clone/Github/fadhlur-alaudin86/ultimatevocalremovergui/models/MDX_Net_Models/denoise_mel_band_roformer_aufr33_sdr_27.9959.ckpt",
+    "license": "MIT (upstream UVR README claim; no LICENSE file present in checkout, model asset license unconfirmed)",
+    "version": "1.0.0",
+    "isolation": "subprocess",
+    "runner": "research/scripts/roformer_runner.py",
+    "venv_python": "research/venvs/roformer/bin/python"
   }
 ]
