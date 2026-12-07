@@ -82,3 +82,7 @@ The single model contract is implemented in `df/adapters/`: `ModelInfo` carries 
 ### 5.2 Model registry (implemented)
 
 The model registry lives in `df/adapters/registry.py` with the bundled manifest in `models/registry.json` (JSON; pyyaml is not a dependency of this repo). `ModelSpec` pins name, task, adapter, weights (None = bundled default), license, version, and isolation; `RegistryError` reports unknown models by listing available names. `load_registry()` merges the bundled manifest with JSON manifests dropped into the WaveFix user cache dir (user entries override bundled ones by name); `resolve_model()` matches by exact name or by an existing path; `ensure_weights()` returns a weights directory, prefering the WaveFix cache, then a one-time `shutil.copytree` from the legacy DeepFilterNet cache (`legacy_cache_dir()`), then `df.enhance.maybe_download_model` as last resort. Registry lookups and weight resolution run offline by default; tests monkeypatch `appdirs.user_cache_dir` and never touch the real cache or the network.
+
+### 5.4 Device resolution
+
+Device selection for the CLI inference path lives in `df/device.py`. `resolve_device(spec="auto")` picks CUDA when `torch.cuda.is_available()` and a 1-element tensor allocates on `cuda:0` without raising, otherwise CPU; `"cpu"` passes through; `"cuda"`/`"cuda:N"` are validated via `torch.device()` with a CUDA index range check, and invalid specs raise `ValueError`.
