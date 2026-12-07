@@ -7,15 +7,30 @@ present in the local model cache (~/.cache/WaveFix/DeepFilterNet3 or
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import numpy as np
 import pytest
+import torch
 
 from df.adapters.base import ModelInfo
 from df.adapters.dfn3 import DFN3Adapter
 from df.enhance import enhance, init_df
 from df.io import load_audio
+
+
+@pytest.fixture(autouse=True)
+def _dfn3_cpu_device(monkeypatch):
+    # Force df.enhance.get_device to CPU for the duration of every test in this
+    # module. Both init_df (run inside adapter.load) and enhance read
+    # get_device() from the df.enhance namespace, so pinning it here makes the
+    # adapter (load("cpu")) and direct enhance() compute on the same device and
+    # keeps the byte-equality regression deterministic even on hosts where
+    # config resolves CUDA. The module object is taken from sys.modules because
+    # df/__init__.py shadows the df.enhance attribute with the enhance function.
+    enhance_module = sys.modules["df.enhance"]
+    monkeypatch.setattr(enhance_module, "get_device", lambda: torch.device("cpu"))
 
 
 def _dfn3_weights_available() -> bool:

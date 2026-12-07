@@ -6,9 +6,10 @@
 #   model and DF state, pins sample_rate from df_state.sr(), and moves the model
 #   to the requested torch device; process_chunk(chunk) converts a float32
 #   [C, T] numpy chunk to a tensor, enhances it with df.enhance.enhance(..., pad=True),
-#   keeping the model on the device enhance() targets internally (get_device())
-#   so feature and model devices always match, and returns a float32 numpy
-#   array of the same shape; close() drops the model and DF references.
+#   computing strictly on the device pinned at load() (the model is never
+#   re-targeted at get_device(), so an explicit load("cpu") is honored even
+#   when config resolves CUDA), and returns a float32 numpy array of the same
+#   shape; close() drops the model and DF references.
 # Key Components: DFN3Adapter (ModelAdapter subclass), info (ModelInfo constant
 #   pinning name, task, sample rate, isolation, device support, license, version).
 
@@ -21,7 +22,6 @@ import torch
 
 from df.adapters.base import ModelAdapter, ModelInfo
 from df.enhance import enhance, init_df
-from df.modules import get_device
 from libdf import DF
 
 
@@ -53,11 +53,11 @@ class DFN3Adapter(ModelAdapter):
     def process_chunk(self, chunk: np.ndarray) -> np.ndarray:
         if self.model is None or self.df_state is None:
             raise RuntimeError("DFN3Adapter is not loaded; call load(device) first")
+        # Compute strictly on the device pinned at load(); never re-target the
+        # model at get_device(), which would override an explicit load(device)
+        # (e.g. --device cpu) whenever config resolves CUDA.
+        self.model.to(self.device)
         audio = torch.from_numpy(chunk)
-        # enhance() places STFT features on get_device(); keep the model on that
-        # device so inference targets match the feature device. CPU-only hosts
-        # run entirely on CPU; CUDA hosts run on CUDA regardless of load(device).
-        self.model.to(get_device())
         enhanced = enhance(self.model, self.df_state, audio, pad=True)
         return enhanced.cpu().numpy()
 
