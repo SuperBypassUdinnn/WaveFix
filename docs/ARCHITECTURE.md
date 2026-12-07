@@ -66,9 +66,36 @@ approved spec lands:
 
 - **CLI inference service**: a stable agent-facing command surface with explicit
   device selection (GPU-first, CPU fallback), chunking controls, and structured
-  output.
+  output (per-chunk `progress`/`chunk_done` events; SIGINT sets a cancel flag
+  checked at chunk boundaries, yielding exit 5 / `ERR_CANCELLED` without
+  writing output or sidecar).
 - **GUI**: rebuilt on a modern framework with agent-drivable accessibility
   (native accessibility tree, scriptable inspection; no screenshot-only
   verification), consuming the same core pipeline as the CLI.
 - **Model registry**: pluggable model discovery and evaluation, with documented
   quality metrics above the bundled DeepFilterNet3 baseline.
+
+## 5. Core Architecture — Model Layer
+
+### 5.1 ModelAdapter protocol
+
+The single model contract is implemented in `df/adapters/`: `ModelInfo` carries model metadata (name, task, sample_rate, isolation, device_support, license, version) and `ModelAdapter` defines the `load(device)` / `process_chunk(chunk)` / `close()` interface consumed uniformly by the CLI, GUI, registry, and benchmark harness. A concrete `DFN3Adapter` for DeepFilterNet3 is implemented in `df/adapters/dfn3.py`. `DFN3Adapter.load(device)` pins `self.device` and moves the model there; `process_chunk` computes strictly on that pinned device and never re-targets `get_device()`, so an explicit `load("cpu")` is honored even when config resolves CUDA.
+
+### 5.2 Model registry (implemented)
+
+The model registry lives in `df/adapters/registry.py` with the bundled manifest in `models/registry.json` (JSON; pyyaml is not a dependency of this repo). `ModelSpec` pins name, task, adapter, weights (None = bundled default), license, version, and isolation; `RegistryError` reports unknown models by listing available names. `load_registry()` merges the bundled manifest with JSON manifests dropped into the WaveFix user cache dir (user entries override bundled ones by name); `resolve_model()` matches by exact name or by an existing path; `ensure_weights()` returns a weights directory, prefering the WaveFix cache, then a one-time `shutil.copytree` from the legacy DeepFilterNet cache (`legacy_cache_dir()`), then `df.enhance.maybe_download_model` as last resort. Registry lookups and weight resolution run offline by default; tests monkeypatch `appdirs.user_cache_dir` and never touch the real cache or the network. The `wavefix` console script (`df.cli:run`) exposes `models list` (one line per model: name, task, license, isolation) and `models info NAME` (weights path via `ensure_weights`, sample rate, device support); both honor `--json`, and unknown model names exit 3 with `ERR_MODEL`.
+
+### 5.4 Device resolution
+
+Device selection for the CLI inference path lives in `df/device.py`. `resolve_device(spec="auto")` picks CUDA when `torch.cuda.is_available()` and a 1-element tensor allocates on `cuda:0` without raising, otherwise CPU; `"cpu"` passes through; `"cuda"`/`"cuda:N"` are validated via `torch.device()` with a CUDA index range check, and invalid specs raise `ValueError`.
+
+FFmpeg boundary helpers live in `df/io.py`: `ensure_wav_input(path, workdir)` returns `.wav` inputs (any case) as-is and ffmpeg-decodes anything else to `workdir/<stem>.wav`, while `encode_output(audio, sr, out_path)` writes `.wav` via `save_audio` and ffmpeg-encodes any other suffix from a temporary wav; both raise the module's `AudioError` with the ffmpeg stderr tail on nonzero exit.
+
+
+## 6. Eval & Bench Harness
+
+### 6.1 Metrics (harness note)
+
+Metric computation consumed by the Task 15 bench harness lives in `df/eval/`: `si_sdr` is implemented dependency-free in `df/eval/metrics.py`, while `pesq_score`, `stoi_score` and `dnsmos_score` are thin optional wrappers that raise `MetricUnavailable` when pesq/pystoi/onnxruntime are missing. `available_metrics()` always includes `si_sdr` and adds optional metrics only when importable; `df/eval/` falls under the `DeepFilterNet/df/**` architecture contract codePaths. `df/eval/__init__.py` carries the standard architecture header (Purpose / Data & Logic Flow / Key Components) per the repo code file hygiene rule.
+
+Bench harness (Task 15): `df/eval/fixtures.py` provides `Fixture` and `load_fixtures()` for the `bench_fixtures.json` manifest (array of `{name, noisy, clean}` relative to the manifest dir); `df.cli.run_bench()` drives in-process enhancement per (model, fixture), collecting si_sdr (ref=clean, est=enhanced, rounded to 4 decimals; infinite serialized as `"inf"` since JSON has no Infinity) and RTF, and `wavefix bench` writes the report JSON `{"results": [...]}` plus a markdown table. `df/eval/` and `df/cli.py` fall under the `DeepFilterNet/df/**` architecture contract codePaths.

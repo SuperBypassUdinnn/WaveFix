@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   verify:
@@ -20,6 +21,9 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install ruff vulture pytest
+          pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio
+          pip install flet soundfile loguru appdirs maturin
+          maturin develop --release -m pyDF/Cargo.toml
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
         with:

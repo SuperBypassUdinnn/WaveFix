@@ -48,6 +48,7 @@ dnsmos-local = ["onnxruntime"]
 [tool.poetry.scripts]
 deepFilter = "df.enhance:run"
 deep-filter-py = "df.enhance:run"
+wavefix = "df.cli:run"
 
 [tool.poetry.dev-dependencies]
 poethepoet = "^0.26"

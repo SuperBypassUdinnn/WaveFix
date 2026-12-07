@@ -12,10 +12,26 @@ registry so strong third-party models become first-class citizens. See
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and the
 [design spec](docs/superpowers/specs/2026-12-06-wavefix-hardfork-design.md).
 
-**Status**: early development (0.1.0). The `wavefix` CLI and WaveFix Studio are
-being built on the
+**Status**: early development (0.1.0). The `wavefix` CLI core is landing on the
 [sub-project A plan](docs/superpowers/plans/2026-12-07-wavefix-foundation-subproject-a.md);
 today the DeepFilterNet3 pipeline is usable through the interfaces below.
+
+## `wavefix` CLI
+
+The agent-facing `enhance` command emits JSON-lines events
+(`job_started`, `progress`, `chunk_done`, `result_final`, `error`) and exits
+with stable codes (0 ok, 2 usage, 3 model, 4 I/O, 5 cancelled). Single file:
+
+    wavefix enhance assets/noisy_snr0.wav -o out.wav --json --device cpu
+
+Batch a directory — one sidecar per output; a bad file emits `error` with a
+`"file"` key and the batch continues; exit 4 if any I/O error occurred:
+
+    wavefix enhance --input-dir noisy/ -o enhanced/ --json --device cpu
+
+Batch from a manifest (JSON array of input paths relative to the manifest file):
+
+    wavefix enhance --manifest files.json -o enhanced/ --json --device cpu
 
 ## Attribution
 

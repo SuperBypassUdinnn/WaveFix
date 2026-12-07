@@ -256,6 +256,7 @@ def main() -> int:
                 [
                     "cargo",
                     "test",
+                    "--locked",
                     "--all-targets",
                     "--workspace",
                     "--exclude",
@@ -270,7 +271,7 @@ def main() -> int:
             # the dataloader is optional for inference. Revisit when the crate
             # supports newer HDF5 or a vendored static build is wired.
             run_check(
-                ["cargo", "build", "--workspace", "--exclude", "DeepFilterDataLoader"],
+                ["cargo", "build", "--locked", "--workspace", "--exclude", "DeepFilterDataLoader"],
                 name="cargo build",
                 env=cargo_env,
             )
