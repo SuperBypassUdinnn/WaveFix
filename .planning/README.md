@@ -22,7 +22,7 @@ graph TD
 | Plan | Document | Status | Core Objective |
 | :--- | :--- | :--- | :--- |
 | **01** | [`01-architecture-mvp.md`](./01-architecture-mvp.md) | In Progress | Adopt project-scaffold governance, verification pipeline, hooks, and CI gate. |
-| **02** | [`../docs/superpowers/specs/2026-12-06-wavefix-hardfork-design.md`](../docs/superpowers/specs/2026-12-06-wavefix-hardfork-design.md) | Draft (spec written, awaiting plan) | WaveFix hard fork: identity, ModelAdapter/registry, `wavefix` CLI, WaveFix Studio, research track. |
+| **02** | [`../docs/superpowers/specs/2026-12-06-wavefix-hardfork-design.md`](../docs/superpowers/specs/2026-12-06-wavefix-hardfork-design.md) | In Progress (sub-project A complete; B and C pending) | WaveFix hard fork: identity, ModelAdapter/registry, `wavefix` CLI, WaveFix Studio, research track. |
 
 ---
 
