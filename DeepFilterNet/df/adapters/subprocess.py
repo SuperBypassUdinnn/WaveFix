@@ -75,8 +75,16 @@ class SubprocessAdapter(ModelAdapter):
         # processed. DFN3's init_df does this; the subprocess runner does not.
         config.use_defaults(allow_reload=True)
         try:
+            spawn_cmd = [self._venv_python, self._runner, "--load", "--device", device]
+            # The runner selects its registry entry (and thus its weights/config) via
+            # --model-name; spec.name is that entry. melband-denoise keeps the built-in
+            # default; roformer-sep needs it to load its separation config.
+            if self.spec.name:
+                spawn_cmd += ["--model-name", self.spec.name]
+            # --task selects single output (enhance) vs multi-stem dict (separate).
+            spawn_cmd += ["--task", self.spec.task]
             self._proc = subprocess.Popen(
-                [self._venv_python, self._runner, "--load", "--device", device],
+                spawn_cmd,
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
@@ -119,6 +127,21 @@ class SubprocessAdapter(ModelAdapter):
             code = resp.get("code", "ERR_UNKNOWN") if isinstance(resp, dict) else "ERR_UNKNOWN"
             raise AudioError(f"runner error: {code}")
         data = resp.get("data", {})
+        stems = data.get("stems")
+        if isinstance(stems, dict):
+            # Multi-output form (separation models): {"<stem>": {audio, shape, sr}}.
+            result: dict[str, np.ndarray] = {}
+            for name, entry in stems.items():
+                if not isinstance(entry, dict):
+                    raise AudioError(f"runner response stem {name!r} missing audio/shape data")
+                audio_b64 = entry.get("audio")
+                shape = entry.get("shape")
+                if audio_b64 is None or shape is None:
+                    raise AudioError(f"runner response stem {name!r} missing audio/shape data")
+                result[str(name)] = (
+                    np.frombuffer(base64.b64decode(audio_b64), dtype="<f4").reshape(shape)
+                ).astype(np.float32, copy=False)
+            return result
         audio_b64 = data.get("audio")
         shape = data.get("shape")
         if audio_b64 is None or shape is None:

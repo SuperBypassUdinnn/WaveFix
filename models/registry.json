@@ -18,5 +18,27 @@
     "isolation": "subprocess",
     "runner": "research/scripts/roformer_runner.py",
     "venv_python": "research/venvs/roformer/bin/python"
+  },
+  {
+    "name": "demucs",
+    "task": "separate",
+    "adapter": "subprocess",
+    "weights": null,
+    "license": "MIT",
+    "version": "0.4.1",
+    "isolation": "subprocess",
+    "runner": "research/scripts/demucs_runner.py",
+    "venv_python": "research/venvs/demucs/bin/python"
+  },
+  {
+    "name": "roformer-sep",
+    "task": "separate",
+    "adapter": "subprocess",
+    "weights": "/home/superbypassudin/.clone/Github/fadhlur-alaudin86/ultimatevocalremovergui/models/MDX_Net_Models/model_bs_roformer_ep_317_sdr_12.9755.ckpt",
+    "license": "MIT (UVR README claim; no LICENSE file present in checkout, model asset license unconfirmed) - research-only",
+    "version": "1.0.0",
+    "isolation": "subprocess",
+    "runner": "research/scripts/roformer_runner.py",
+    "venv_python": "research/venvs/roformer/bin/python"
   }
 ]
