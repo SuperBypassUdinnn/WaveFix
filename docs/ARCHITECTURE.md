@@ -90,3 +90,10 @@ The model registry lives in `df/adapters/registry.py` with the bundled manifest 
 Device selection for the CLI inference path lives in `df/device.py`. `resolve_device(spec="auto")` picks CUDA when `torch.cuda.is_available()` and a 1-element tensor allocates on `cuda:0` without raising, otherwise CPU; `"cpu"` passes through; `"cuda"`/`"cuda:N"` are validated via `torch.device()` with a CUDA index range check, and invalid specs raise `ValueError`.
 
 FFmpeg boundary helpers live in `df/io.py`: `ensure_wav_input(path, workdir)` returns `.wav` inputs (any case) as-is and ffmpeg-decodes anything else to `workdir/<stem>.wav`, while `encode_output(audio, sr, out_path)` writes `.wav` via `save_audio` and ffmpeg-encodes any other suffix from a temporary wav; both raise the module's `AudioError` with the ffmpeg stderr tail on nonzero exit.
+
+
+## 6. Eval & Bench Harness
+
+### 6.1 Metrics (harness note)
+
+Metric computation consumed by the Task 15 bench harness lives in `df/eval/`: `si_sdr` is implemented dependency-free in `df/eval/metrics.py`, while `pesq_score`, `stoi_score` and `dnsmos_score` are thin optional wrappers that raise `MetricUnavailable` when pesq/pystoi/onnxruntime are missing. `available_metrics()` always includes `si_sdr` and adds optional metrics only when importable; `df/eval/` falls under the `DeepFilterNet/df/**` architecture contract codePaths.
