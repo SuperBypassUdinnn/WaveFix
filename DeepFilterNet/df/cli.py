@@ -20,8 +20,13 @@
 from __future__ import annotations
 
 import argparse
+import base64
+import hashlib
 import json
+import os
 import signal
+import socket
+import subprocess
 import sys
 import tempfile
 import time
@@ -41,8 +46,10 @@ from df.adapters.registry import (
 from df.device import resolve_device
 from df.enhance import ModelParams
 from df.eval import si_sdr
-from df.eval.fixtures import load_fixtures
+from df.eval.fixtures import Fixture, load_fixtures
 from df.io import AudioError, ensure_wav_input, encode_output, load_audio, resample
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 EXIT_OK = 0
 EXIT_FATAL = 1
@@ -50,6 +57,7 @@ EXIT_USAGE = 2
 EXIT_MODEL = 3
 EXIT_IO = 4
 EXIT_CANCELLED = 5
+
 
 def _df_sr() -> int:
     """Internal sample rate, resolved lazily (config loads at first use)."""
@@ -77,8 +85,10 @@ def emit(event: dict, json_mode: bool) -> None:
             file=sys.stderr,
         )
     else:
-        print(f"{kind}: {json.dumps({k: v for k, v in event.items() if k != 'event'})}",
-              file=sys.stderr)
+        print(
+            f"{kind}: {json.dumps({k: v for k, v in event.items() if k != 'event'})}",
+            file=sys.stderr,
+        )
 
 
 def write_sidecar(out_path: Path, meta: dict) -> Path:
@@ -117,9 +127,7 @@ def _build_adapter(spec, args):
     from df.adapters.subprocess import SubprocessAdapter
 
     if spec.adapter == "dfn3":
-        return DFN3Adapter(
-            post_filter=bool(args.pf), atten_lim_db=args.atten_lim
-        )
+        return DFN3Adapter(post_filter=bool(args.pf), atten_lim_db=args.atten_lim)
     if spec.adapter == "subprocess":
         return SubprocessAdapter(spec)
     raise RegistryError(f"unknown adapter type {spec.adapter!r} for {spec.name!r}")
@@ -166,7 +174,9 @@ def _output_path_for(args, input_path: str, is_batch: bool) -> Path:
     return src.with_name(src.stem + "_enhanced.wav")
 
 
-def _enhance_one(args, spec, device, weights, adapter, device_effective, input_path, out_path, cancel) -> int:
+def _enhance_one(
+    args, spec, device, weights, adapter, device_effective, input_path, out_path, cancel
+) -> int:
     """Enhance one input file (per-file job). Returns a stable exit code.
 
     Single-file mode and batch mode both route through here. A single bad
@@ -178,12 +188,19 @@ def _enhance_one(args, spec, device, weights, adapter, device_effective, input_p
     input_path = Path(input_path)
 
     if not input_path.is_file():
-        return _fail("ERR_IO", f"input file not found: {input_path}", json_mode, file=str(input_path))
+        return _fail(
+            "ERR_IO", f"input file not found: {input_path}", json_mode, file=str(input_path)
+        )
 
     try:
         out_path.parent.mkdir(parents=True, exist_ok=True)
     except OSError as error:
-        return _fail("ERR_IO", f"cannot create output dir for {out_path}: {error}", json_mode, file=str(input_path))
+        return _fail(
+            "ERR_IO",
+            f"cannot create output dir for {out_path}: {error}",
+            json_mode,
+            file=str(input_path),
+        )
 
     workdir = Path(tempfile.mkdtemp(prefix="wavefix-"))
     try:
@@ -221,7 +238,9 @@ def _enhance_one(args, spec, device, weights, adapter, device_effective, input_p
                 },
                 json_mode,
             )
-            return _fail("ERR_IO", f"cannot read {input_path}: {error}", json_mode, file=str(input_path))
+            return _fail(
+                "ERR_IO", f"cannot read {input_path}: {error}", json_mode, file=str(input_path)
+            )
 
         if args.chunk == "auto":
             mode, size_s = "auto", 60
@@ -255,7 +274,9 @@ def _enhance_one(args, spec, device, weights, adapter, device_effective, input_p
         try:
             for index, (start, end) in enumerate(chunks):
                 if cancel["flag"]:
-                    return _fail("ERR_CANCELLED", "cancelled by user", json_mode, file=str(input_path))
+                    return _fail(
+                        "ERR_CANCELLED", "cancelled by user", json_mode, file=str(input_path)
+                    )
                 emit(
                     {
                         "event": "progress",
@@ -401,23 +422,171 @@ def _si_sdr_db(clean, enhanced) -> float | str:
     return round(value, 4)
 
 
+def _metrics_venv_python() -> str | None:
+    """Path to the isolated research metrics venv python, or None if absent.
+
+    DNSMOS/PESQ live in ``research/venvs/metrics`` (onnxruntime/pesq) and are
+    deliberately never installed in the main venv, so optional metric scoring
+    shells out to that interpreter when available and degrades gracefully
+    otherwise.
+    """
+    for name in ("bin/python", "bin/python3"):
+        candidate = REPO_ROOT / "research" / "venvs" / "metrics" / name
+        if candidate.is_file():
+            return str(candidate)
+    return None
+
+
+def _dnsmos_ovrl(enhanced: np.ndarray, sr: int, metrics_venv: str | None) -> float | None:
+    """DNSMOS OVRL of ``enhanced`` ([C, T] tensor at ``sr``) via the metrics venv.
+
+    Returns ``None`` when the metrics venv is unavailable or scoring fails, so
+    the caller can omit the metric rather than fail the whole bench run.
+    """
+    if metrics_venv is None:
+        return None
+    payload = {
+        "audio": base64.b64encode(
+            np.ascontiguousarray(enhanced.numpy(), dtype="<f4").tobytes()
+        ).decode("ascii"),
+        "shape": [int(d) for d in enhanced.shape],
+        "sr": int(sr),
+    }
+    script = (
+        "import base64,json,os,sys\n"
+        "import numpy as np\n"
+        'dfp=os.environ.get("WAVEFIX_DF_PYTHONPATH")\n'
+        "if dfp:\n"
+        "    sys.path.insert(0, dfp)\n"
+        "from df.eval.metrics import dnsmos_score\n"
+        "req=json.load(sys.stdin)\n"
+        'audio=np.frombuffer(base64.b64decode(req["audio"]),dtype="<f4").reshape(req["shape"]).astype(np.float64)\n'
+        'print(repr(float(dnsmos_score(None, audio, int(req["sr"])))))\n'
+    )
+    env = dict(os.environ)
+    env["WAVEFIX_DF_PYTHONPATH"] = str(REPO_ROOT / "DeepFilterNet")
+    try:
+        result = subprocess.run(
+            [metrics_venv, "-c", script],
+            input=json.dumps(payload),
+            capture_output=True,
+            text=True,
+            timeout=180,
+            env=env,
+        )
+        if result.returncode == 0 and result.stdout.strip():
+            return float(result.stdout.strip())
+    except Exception:  # noqa: BLE001 - metrics venv is best-effort
+        pass
+    return None
+
+
+def _stem_match(ref_stems: dict[str, Path], est_name: str) -> str | None:
+    """Map an estimated stem name to a reference stem key, case-insensitively.
+
+    Direct matches win; ``no_vocals``/``other`` fall back to ``instrumental``
+    (mix-minus-vocals is the instrumental proxy). Returns None when no ref
+    stem matches, so that stem is skipped.
+    """
+    key = est_name.strip().lower().replace(" ", "_").replace("-", "_")
+    if key in ref_stems:
+        return key
+    if key in ("no_vocals", "non_vocals", "other", "accompaniment"):
+        for ref in ref_stems:
+            if ref.strip().lower().replace(" ", "_").replace("-", "_") in (
+                "instrumental",
+                "accompaniment",
+            ):
+                return ref
+    return None
+
+
+def _per_stem_si_sdr(
+    enhanced: dict[str, np.ndarray], fixture: Fixture, sr: int
+) -> dict[str, float | str] | None:
+    """Per-stem SI-SDR between estimated stems and the fixture's reference stems.
+
+    Returns ``None`` when the fixture provides no reference stems (the caller
+    then records RTF + duration only). Otherwise maps each matched reference
+    stem key to its SI-SDR (``"inf"`` or rounded float, see ``_si_sdr_db``).
+    """
+    if not fixture.stems:
+        return None
+    out: dict[str, float | str] = {}
+    for est_name, est_tensor in enhanced.items():
+        match = _stem_match(fixture.stems, est_name)
+        if match is None:
+            continue
+        ref_path = fixture.stems[match]
+        ref_audio, _ = load_audio(str(ref_path), sr=sr)
+        out[match] = _si_sdr_db(ref_audio, est_tensor)
+    return out or None
+
+
+def _bench_separate_one(adapter, audio, sr: int) -> tuple[dict[str, np.ndarray], float, float]:
+    """Separate ``audio`` ([C, T] tensor at ``sr``) chunk-by-chunk.
+
+    Reuses the enhance job's chunk loop. Returns (stem-name -> enhanced tensor,
+    rtf, duration_s). Every stem keeps input length (runner contract).
+    """
+    chunks = plan_chunks(audio.shape[-1], sr, "auto", 60)
+    pieces: dict[str, list] = {}
+    total = 0.0
+    for start, end in chunks:
+        t0 = time.time()
+        chunk = audio[:, start:end].numpy().astype(np.float32)
+        out_chunk = adapter.process_chunk(chunk)
+        elapsed = time.time() - t0
+        total += elapsed
+        if not isinstance(out_chunk, dict):
+            raise AudioError(
+                f"separation model {getattr(adapter, 'spec', None)} returned a single array, expected a stem dict"
+            )
+        for name, stem in out_chunk.items():
+            pieces.setdefault(name, []).append(np.asarray(stem, dtype=np.float32))
+    enhanced = {
+        name: torch.from_numpy(np.concatenate(parts, axis=-1)) for name, parts in pieces.items()
+    }
+    duration_s = audio.shape[-1] / sr
+    rtf = total / duration_s if duration_s else 0.0
+    return enhanced, rtf, duration_s
+
+
 def run_bench(models: list, fixture_dir: Path, device: str, out: Path) -> dict:
     """Run in-process bench over ``models`` x fixtures and write report JSON.
 
-    Returns ``{"results": [{"model", "fixture", "si_sdr_db", "rtf",
-    "duration_s", "device_effective"}]}``. Unknown model names raise
+    Dispatches on each model's registry ``task``: ``enhance`` models are scored
+    against the fixture ``clean`` reference (si_sdr + optional DNSMOS + RTF);
+    ``separate`` models return stem dicts and are scored per reference stem
+    (per-stem si_sdr when the fixture provides reference stems, RTF +
+    duration only otherwise).
+
+    Returns ``{"schema", "generated_at", "device_requested", "manifest",
+    "manifest_sha256", "results": [...]}``. Unknown model names raise
     ``RegistryError``; invalid device specs raise ``ValueError``.
     """
-    fixture_dir = Path(fixture_dir)
+    fixture_path = Path(fixture_dir)
+    if fixture_path.is_dir():
+        fixture_path = fixture_path / "bench_fixtures.json"
     out = Path(out)
-    fixtures = load_fixtures(fixture_dir / "bench_fixtures.json")
+    fixtures = load_fixtures(fixture_path)
+    manifest_sha = hashlib.sha256(fixture_path.read_bytes()).hexdigest()
     device_resolved = resolve_device(device)
+    metrics_venv = _metrics_venv_python()
     results: list = []
+    device_effective = "cpu"
     for model_name in models:
         spec = resolve_model(model_name)
-        weights = ensure_weights(spec)
-        if not Path(weights).is_dir():
-            raise RegistryError(f"weights not found at {weights}")
+        if spec.adapter == "dfn3":
+            weights = ensure_weights(spec)
+        elif spec.weights:
+            weights = ensure_weights(spec)  # returns spec.weights when it exists
+        else:
+            weights = None  # runner resolves weights itself (e.g. demucs htdemucs from HF cache)
+        if weights:
+            weights_ok = Path(weights).is_dir() or Path(weights).is_file()
+            if not weights_ok:
+                raise RegistryError(f"weights not found at {weights}")
         adapter, device_effective = _load_with_fallback(
             spec, _BenchArgs(), False, uuid.uuid4().hex[:12], str(device_resolved)
         )
@@ -425,10 +594,27 @@ def run_bench(models: list, fixture_dir: Path, device: str, out: Path) -> dict:
             sr = _df_sr()
             for fixture in fixtures:
                 noisy, meta = load_audio(str(fixture.noisy), sr=sr)
-                clean, _ = load_audio(str(fixture.clean), sr=sr)
-                enhanced, rtf, duration_s = _bench_enhance_one(adapter, noisy, sr)
-                results.append(
-                    {
+                if spec.task == "separate":
+                    enhanced, rtf, duration_s = _bench_separate_one(adapter, noisy, sr)
+                    results.append(
+                        {
+                            "model": spec.name,
+                            "task": "separate",
+                            "fixture": fixture.name,
+                            "si_sdr_db": _per_stem_si_sdr(enhanced, fixture, sr),
+                            "rtf": round(rtf, 4),
+                            "duration_s": round(duration_s, 4),
+                            "device_effective": device_effective,
+                        }
+                    )
+                else:
+                    if fixture.clean is None:
+                        # Separation-only fixture: no clean reference, so an
+                        # enhance model cannot be scored here; skip it.
+                        continue
+                    clean, _ = load_audio(str(fixture.clean), sr=sr)
+                    enhanced, rtf, duration_s = _bench_enhance_one(adapter, noisy, sr)
+                    row = {
                         "model": spec.name,
                         "fixture": fixture.name,
                         "si_sdr_db": _si_sdr_db(clean, enhanced),
@@ -436,10 +622,21 @@ def run_bench(models: list, fixture_dir: Path, device: str, out: Path) -> dict:
                         "duration_s": round(duration_s, 4),
                         "device_effective": device_effective,
                     }
-                )
+                    dnsmos = _dnsmos_ovrl(enhanced, sr, metrics_venv)
+                    if dnsmos is not None:
+                        row["dnsmos_ovrl"] = round(dnsmos, 4)
+                    results.append(row)
         finally:
             adapter.close()
-    report = {"results": results}
+    report = {
+        "schema": "wavefix.r1.v1",
+        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "host": socket.gethostname(),
+        "device_requested": device,
+        "manifest": str(fixture_path),
+        "manifest_sha256": manifest_sha,
+        "results": results,
+    }
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     return report
@@ -513,7 +710,9 @@ def _cmd_enhance(args) -> int:
         return _fail("ERR_DEVICE", str(error), json_mode)
 
     cancel = {"flag": False}
-    previous_handler = signal.signal(signal.SIGINT, lambda signum, frame: cancel.__setitem__("flag", True))
+    previous_handler = signal.signal(
+        signal.SIGINT, lambda signum, frame: cancel.__setitem__("flag", True)
+    )
     try:
         is_batch = bool(args.input_dir or args.manifest)
         any_io_error = False
@@ -522,8 +721,15 @@ def _cmd_enhance(args) -> int:
                 break
             out_path = _output_path_for(args, input_path, is_batch)
             rc = _enhance_one(
-                args, spec, device, weights, adapter, device_effective,
-                input_path, out_path, cancel,
+                args,
+                spec,
+                device,
+                weights,
+                adapter,
+                device_effective,
+                input_path,
+                out_path,
+                cancel,
             )
             if rc == EXIT_CANCELLED:
                 return EXIT_CANCELLED
@@ -599,9 +805,7 @@ def _cmd_models_list(args) -> int:
         print(json.dumps(rows, ensure_ascii=False))
     else:
         for row in rows:
-            print(
-                f"{row['name']}  {row['task']}  {row['license']}  {row['isolation']}"
-            )
+            print(f"{row['name']}  {row['task']}  {row['license']}  {row['isolation']}")
     return EXIT_OK
 
 
@@ -657,24 +861,34 @@ def build_parser() -> argparse.ArgumentParser:
     models_info.add_argument("name", type=str, help="model name")
     models_info.add_argument("--json", action="store_true", help="JSON output")
     bench = sub.add_parser("bench", help="run evaluation bench over fixtures")
-    bench.add_argument("--fixtures", type=str, required=True, help="fixture directory containing bench_fixtures.json")
+    bench.add_argument(
+        "--fixtures",
+        type=str,
+        required=True,
+        help="fixture directory containing bench_fixtures.json",
+    )
     bench.add_argument("--models", type=str, nargs="+", required=True, help="model names to bench")
     bench.add_argument("--device", type=str, default="auto", help="auto|cpu|cuda:N")
     bench.add_argument("--json", action="store_true", help="JSON output")
     bench.add_argument("-o", "--out", type=str, required=True, help="report JSON file")
-    enhance.add_argument("input", type=str, nargs="?", default=None, help="input audio file (single-file mode)")
-    enhance.add_argument("--input-dir", type=str, default=None, help="directory of input audio files (batch mode)")
     enhance.add_argument(
-        "--manifest", type=str, default=None, help="JSON array of input paths, relative to the manifest's directory"
+        "input", type=str, nargs="?", default=None, help="input audio file (single-file mode)"
     )
-    enhance.add_argument("-o", "--out", type=str, default=None, help="output file, or output directory in batch mode")
+    enhance.add_argument(
+        "--input-dir", type=str, default=None, help="directory of input audio files (batch mode)"
+    )
+    enhance.add_argument(
+        "--manifest",
+        type=str,
+        default=None,
+        help="JSON array of input paths, relative to the manifest's directory",
+    )
+    enhance.add_argument(
+        "-o", "--out", type=str, default=None, help="output file, or output directory in batch mode"
+    )
     enhance.add_argument("-m", "--model", type=str, default="DeepFilterNet3")
-    enhance.add_argument(
-        "--device", type=str, default="auto", help="auto|cpu|cuda:N"
-    )
-    enhance.add_argument(
-        "--chunk", type=str, default="auto", help="auto|SECONDS (5..600)"
-    )
+    enhance.add_argument("--device", type=str, default="auto", help="auto|cpu|cuda:N")
+    enhance.add_argument("--chunk", type=str, default="auto", help="auto|SECONDS (5..600)")
     enhance.add_argument("--json", action="store_true", help="JSON-lines protocol")
     enhance.add_argument("--atten-lim", type=int, default=None)
     enhance.add_argument("--pf", action="store_true")
@@ -707,4 +921,3 @@ def run() -> None:
 
 if __name__ == "__main__":
     run()
-

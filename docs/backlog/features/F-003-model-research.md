@@ -22,7 +22,9 @@ registry through proper adapters with per-case license verification (R3).
 - [ ] Task C-4: vendor roformer code + MelBand-denoise subprocess adapter.
 - [ ] Task C-5: candidate acquisition wave 2 (bs-roformer-denoise, gtcrn).
 - [ ] Task C-6: separation adapters (demucs baseline, roformer multi-stem).
-- [ ] Task C-7: R1 benchmark execution + consolidated reports.
+- [x] Task C-7: R1 benchmark execution + consolidated reports
+  (committed `docs/reports/r1-enhance.json`, `r1-separation.json`,
+  `r1-summary.md`; see `.superpowers/sdd/2026-12-08-wavefix-track-c-research/task-C-7-report.md`).
 - [ ] Task C-8: R2 cascade experiments + reports.
 - [ ] Task C-9: R3 adoption into the registry (criterion classes).
 - [ ] Task C-10: wrap-up verification + feature log completion.
