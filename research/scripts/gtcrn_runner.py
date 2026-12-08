@@ -40,9 +40,16 @@ HOP_LENGTH = 256
 WIN_LENGTH = 512
 
 
+# Library prints (torch/attention warnings) must never pollute the
+# protocol stream: divert incidental stdout to stderr and keep a
+# private handle to the real stdout for protocol responses only.
+_PROTOCOL_OUT = sys.__stdout__
+sys.stdout = sys.stderr
+
+
 def respond(obj: dict) -> None:
-    sys.stdout.write(json.dumps(obj) + "\n")
-    sys.stdout.flush()
+    _PROTOCOL_OUT.write(json.dumps(obj) + "\n")
+    _PROTOCOL_OUT.flush()
 
 
 def fail(code: str, message: str) -> None:

@@ -159,13 +159,19 @@ class SubprocessAdapter(ModelAdapter):
         except (BrokenPipeError, OSError):
             # Runner died mid-job; surface its stderr tail.
             raise AudioError("runner died mid-job: " + self._stderr_tail())
-        line = proc.stdout.readline()
-        if not line:
-            rc = proc.poll()
-            raise AudioError(
-                f"runner exited (rc={rc}) during transaction: {self._stderr_tail()}"
-            )
-        return json.loads(line)
+        # Read until a JSON response line arrives; tolerate incidental
+        # non-JSON lines (library warnings) that escaped the runner's
+        # stdout isolation, without re-sending the request.
+        while True:
+            line = proc.stdout.readline()
+            if not line:
+                rc = proc.poll()
+                raise AudioError(
+                    f"runner exited (rc={rc}) during transaction: {self._stderr_tail()}"
+                )
+            stripped = line.strip()
+            if stripped.startswith("{"):
+                return json.loads(stripped)
 
     def _stderr_tail(self) -> str:
         if self._proc is None or self._proc.stderr is None:

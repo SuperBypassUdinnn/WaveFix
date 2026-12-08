@@ -31,6 +31,9 @@ fi
 VENV_PY="$VENV_DIR/bin/python"
 
 echo "[*] installing torch (CPU wheel) + demucs in demucs venv"
+# NOTE: pip downloads of torch wheels can be extremely slow on this machine even
+# on a fast network; prefer uv when available (uv pip installs far faster).
+if command -v uv >/dev/null 2>&1; then pip() { uv pip --python "$VENV_PYTHON" "$@" 2>/dev/null || uv pip "$@"; }; fi
 "$VENV_PY" -m pip install --quiet --index-url https://download.pytorch.org/whl/cpu torch
 "$VENV_PY" -m pip install --quiet demucs numpy
 

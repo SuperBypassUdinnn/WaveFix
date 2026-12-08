@@ -46,6 +46,7 @@ MODEL_NAME = "melband-denoise"
 REGISTRY = REPO_ROOT / "models" / "registry.json"
 CACHE_MODELS_DIR = Path.home() / ".cache" / "WaveFix" / "models"
 DEFAULT_CONFIG_NAME = "model_mel_band_roformer_denoise.yaml"
+RESOLVED_DEVICE = "cpu"
 WINDOW_S = 8.0
 OVERLAP_S = 2.0
 
@@ -60,9 +61,16 @@ _ConfigLoader.add_multi_constructor(
 )
 
 
+# Library prints (torch/attention warnings) must never pollute the
+# protocol stream: divert incidental stdout to stderr and keep a
+# private handle to the real stdout for protocol responses only.
+_PROTOCOL_OUT = sys.__stdout__
+sys.stdout = sys.stderr
+
+
 def respond(obj: dict) -> None:
-    sys.stdout.write(json.dumps(obj) + "\n")
-    sys.stdout.flush()
+    _PROTOCOL_OUT.write(json.dumps(obj) + "\n")
+    _PROTOCOL_OUT.flush()
 
 
 def fail(code: str, message: str) -> None:
@@ -352,7 +360,9 @@ def main() -> int:
                     # Temporary override path for direct invocation testing.
                     pass
                 model, model_sr, plan = load_model(device, args.model_name)
-                respond({"ok": True, "data": {"sr": model_sr}})
+                global RESOLVED_DEVICE
+                RESOLVED_DEVICE = device
+                respond({"ok": True, "data": {"sr": model_sr, "device": device}})
             except Exception as exc:  # noqa: BLE001 - surface load failure to adapter
                 sys.stderr.write(f"roformer load failed: {exc}\n")
                 sys.stderr.flush()
@@ -374,7 +384,7 @@ def main() -> int:
                 fail("ERR_BAD_CHUNK", str(exc))
                 continue
             try:
-                enhanced = enhance_chunk(model, args.device, audio, sr, args.task, plan)
+                enhanced = enhance_chunk(model, RESOLVED_DEVICE, audio, sr, args.task, plan)
                 if isinstance(enhanced, dict):
                     stems = {}
                     for name, stem in enhanced.items():
