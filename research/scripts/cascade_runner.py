@@ -92,6 +92,14 @@ def _load_chain(spec_names: list[str], device_str: str) -> list[dict]:
                 "sample_rate": stage_sr,
             }
         )
+    # Re-pin the df train DEVICE after every stage load: a subprocess runner's
+    # load() calls config.use_defaults(allow_reload=True), which clobbers the
+    # DEVICE pin an in-process DFN stage set at its own load(). Features and
+    # model must agree on the device at process_chunk time, so restore the pin
+    # for every in-process stage once the whole chain is loaded.
+    for stage in stages:
+        if stage["spec"].isolation == "in_process":
+            config.set("DEVICE", stage["device_effective"], str, "train")
     return stages
 
 
