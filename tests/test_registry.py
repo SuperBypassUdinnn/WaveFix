@@ -43,7 +43,7 @@ EXPECTED_DFN2 = ModelSpec(
 
 
 ADOPTED_ENTRIES: tuple[tuple[str, str, str], ...] = (
-    ("melband-denoise", "offline", "docs/reports/r1-enhance.json"),
+    ("melband-denoise", "offline", "docs/reports/r11-general-noise.json"),
     ("demucs", "offline", "docs/reports/r1-separation.json"),
     ("roformer-sep", "offline", "docs/reports/r1-separation.json"),
 )

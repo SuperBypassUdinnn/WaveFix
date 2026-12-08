@@ -32,7 +32,7 @@
     "runner": "research/scripts/roformer_runner.py",
     "venv_python": "research/venvs/roformer/bin/python",
     "criterion_class": "offline",
-    "evidence": "docs/reports/r1-enhance.json (model=melband-denoise, enhance rows)"
+    "evidence": "docs/reports/r11-general-noise.json (model=melband-denoise, general-noise rows: si_sdr +3.18 dB vs DFN3, matches DNSMOS, RTF 4.49 offline-only; music-noise specialist that generalizes to general-noise speech but is not real-time)"
   },
   {
     "name": "demucs",
@@ -81,7 +81,7 @@
     "isolation": "subprocess",
     "runner": "research/scripts/gtcrn_runner.py",
     "venv_python": "research/venvs/gtcrn/bin/python",
-    "criterion_class": "offline",
-    "evidence": "research track C (general-noise DNS3 lineage)"
+    "criterion_class": "",
+    "evidence": "docs/reports/r11-general-noise.json (model=gtcrn, general-noise rows: si_sdr -9.85 dB vs DFN3, DNSMOS lower; DNS3-lineage general-noise model underperforms DFN3 on general noise and bundled — not adopted)"
   }
 ]
