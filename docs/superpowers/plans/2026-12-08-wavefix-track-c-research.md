@@ -254,6 +254,42 @@ general-noise fixtures built deterministically from in-repo assets.
 - [ ] **Step 1:** Run R1.1 bench: all runnable enhance models on `general-noise.json` (+ bundled for continuity), cpu+gpu labeled.
 - [ ] **Step 2:** Commit reports + adoption decision: `docs(research): R1.1 general-noise benchmark reports`.
 
+## R1.2 addendum — speech restoration cycle (user-directed, 2026-12-08)
+
+User finding after listening tests on real videos: the muffling of dialogue in
+heavy-noise segments originates in the RAW recording (wind masked the speech),
+not in DFN2's suppression — DFN2 is judged good enough as a denoiser. The
+needed capability is RESTORATION of masked speech, with the auditable
+word-prediction pipeline (ASR + voice-cloned re-synthesis) as a later cycle.
+Videos are pure dialogue (no music bed to preserve).
+
+### Task R1.2-a: VoiceFixer onboarding + restore adapter
+
+**Files:**
+- Create: `research/setup_voicefixer.sh`, `research/scripts/voicefixer_runner.py`, registry entry `voicefixer` (task `restore`, isolation subprocess), `research/LICENSES.md`/`research/CANDIDATES.md` rows, `tests/test_voicefixer_adapter.py`
+- Modify: `docs/ARCHITECTURE.md` (restore task type note)
+
+**Interfaces:**
+- Consumes: Task C-3 subprocess runtime; VoiceFixer (hablah/VoiceFixer, MIT code — weights license verified and recorded BEFORE first run per the licensing gate; target: `pip install voicefixer` in a dedicated venv `research/venvs/voicefixer`).
+- Produces: `voicefixer` runnable end to end: `wavefix enhance IN -m voicefixer --json` returns 0, output 44.1 kHz resampled at the boundary; e2e test skip-if-model-absent (first use downloads weights into the venv's model dir — allowed only behind the existing skip-guard pattern on this machine).
+
+- [ ] **Step 1:** Verify the VoiceFixer license (code + weights) via web research; record rows BEFORE first run; `research/setup_voicefixer.sh` builds the venv.
+- [ ] **Step 2:** Write the failing e2e test (skip-guarded): `main(["enhance", fixture, "-m", "voicefixer", "--json", "--device", "cpu"])` returns 0 with `result_final`; output is finite speech-length audio at the boundary sample rate.
+- [ ] **Step 3:** Implement `voicefixer_runner.py` (stdio protocol, model SR pinned from VoiceFixer's output spec 44.1 kHz, chunk continuity: VoiceFixer is an offline whole-clip model — the runner buffers chunks and runs restoration on complete audio at close, responding per chunk from the restored result; documented in the runner header) -> PASS.
+- [ ] **Step 4:** Gate exit 0; commit `feat(research): voicefixer restore adapter (offline)`.
+
+### Task R1.2-b: position A/B — DFN2 -> voicefixer vs voicefixer alone
+
+**Files:**
+- Create: `docs/reports/r12-position.json`, `docs/reports/r12-summary.md`
+- Modify: F-003 (R1.2 evidence)
+
+**Interfaces:**
+- Consumes: cascade runner (C-8) for chains; `wavefix bench` conventions (DNSMOS-only rows for real video audio — no clean reference; si_sdr + DNSMOS on general-noise fixtures which have references).
+
+- [ ] **Step 1:** Run the position A/B on: (1) video3 real audio (the muffled-dialogue case, DNSMOS-only), (2) general-noise fixtures at 0 dB SNR (si_sdr + DNSMOS): configs = `voicefixer` alone, `DeepFilterNet2 -> voicefixer`, `DeepFilterNet3 -> voicefixer`, `DeepFilterNet2` alone (control), `DeepFilterNet3` alone (control).
+- [ ] **Step 2:** Commit reports `docs(research): R1.2 position A/B reports`; present the table + output files to the user for the LISTENING decision (per-user judgment on muffled-dialogue segments is the acceptance gate; DNSMOS is advisory only).
+
 ## Deferred to later plans
 
 - Sub-project B (WaveFix Studio) keeps its own plan; the GUI's model selector consumes the registry built here.
