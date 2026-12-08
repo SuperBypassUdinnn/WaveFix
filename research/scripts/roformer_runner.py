@@ -145,6 +145,30 @@ def _separation_plan(config: dict) -> tuple[list[str], str] | None:
     return None
 
 
+def resolve_torch_device(spec: str) -> str:
+    """Resolve a CLI-level device spec ("auto"|"cpu"|"cuda[:N]") to a concrete
+    torch device string using THIS venv's torch capabilities. "auto" is
+    GPU-first with CPU fallback (the runner's torch may be CPU-only)."""
+    import torch as _torch
+
+    s = (spec or "cpu").strip().lower()
+    if s in ("auto", ""):
+        try:
+            if _torch.cuda.is_available():
+                _torch.zeros(1, device="cuda:0")
+                return "cuda:0"
+        except Exception:
+            pass
+        return "cpu"
+    if s.startswith("cuda"):
+        try:
+            _torch.zeros(1, device=s)
+            return s
+        except Exception:
+            return "cpu"
+    return s
+
+
 def load_model(device: str, model_name: str):
     spec = _resolve_registry_spec(model_name)
     weights_path = _resolve_weights(spec)
@@ -323,7 +347,7 @@ def main() -> int:
                 respond({"ok": True, "data": {"sr": model_sr}})
                 continue
             try:
-                device = args.device
+                device = resolve_torch_device(args.device)
                 if args.weights:
                     # Temporary override path for direct invocation testing.
                     pass

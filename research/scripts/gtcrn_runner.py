@@ -74,6 +74,30 @@ def model_name_ckpt(spec: dict) -> str:
     return spec.get("name", MODEL_NAME) + ".tar"
 
 
+def resolve_torch_device(spec: str) -> str:
+    """Resolve a CLI-level device spec ("auto"|"cpu"|"cuda[:N]") to a concrete
+    torch device string using THIS venv's torch capabilities. "auto" is
+    GPU-first with CPU fallback (the runner's torch may be CPU-only)."""
+    import torch as _torch
+
+    s = (spec or "cpu").strip().lower()
+    if s in ("auto", ""):
+        try:
+            if _torch.cuda.is_available():
+                _torch.zeros(1, device="cuda:0")
+                return "cuda:0"
+        except Exception:
+            pass
+        return "cpu"
+    if s.startswith("cuda"):
+        try:
+            _torch.zeros(1, device=s)
+            return s
+        except Exception:
+            return "cpu"
+    return s
+
+
 def load_model(device: str, weights_path: Path) -> GTCRN:
     model = GTCRN().to(device).eval()
     state_dict = torch.load(weights_path, map_location=device, weights_only=False)
@@ -148,7 +172,7 @@ def main() -> int:
                     weights_path = Path(args.weights).expanduser()
                 else:
                     weights_path = _resolve_weights(_resolve_registry_spec(args.model_name))
-                model = load_model(args.device, weights_path)
+                model = load_model(resolve_torch_device(args.device), weights_path)
                 respond({"ok": True, "data": {"sr": model_sr}})
             except Exception as exc:  # noqa: BLE001 - surface load failure
                 sys.stderr.write(f"gtcrn load failed: {exc}\n")
