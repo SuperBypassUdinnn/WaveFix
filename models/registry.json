@@ -83,5 +83,18 @@
     "venv_python": "research/venvs/gtcrn/bin/python",
     "criterion_class": "",
     "evidence": "docs/reports/r11-general-noise.json (model=gtcrn, general-noise rows: si_sdr -9.85 dB vs DFN3, DNSMOS lower; DNS3-lineage general-noise model underperforms DFN3 on general noise and bundled — not adopted)"
+  },
+  {
+    "name": "voicefixer",
+    "task": "restore",
+    "adapter": "subprocess",
+    "weights": null,
+    "license": "MIT (code, haoheliu/voicefixer LICENSE) / CC-BY-4.0 (weights, Zenodo record 5600188)",
+    "version": "0.1.3",
+    "isolation": "subprocess",
+    "runner": "research/scripts/voicefixer_runner.py",
+    "venv_python": "research/venvs/voicefixer/bin/python",
+    "criterion_class": "offline",
+    "evidence": ""
   }
 ]
