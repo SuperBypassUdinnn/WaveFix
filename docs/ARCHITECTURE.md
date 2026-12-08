@@ -63,6 +63,10 @@ Boundary rules:
    (``research/setup_metrics.sh``). The main venv stays dependency-free:
    onnxruntime/pesq are never added to its requirements, and provider behavior
    is verified through a subprocess shim invoking the metrics venv's python.
+7. **Research fixtures live in cache:** deterministic fixture generators under
+   ``research/scripts/`` write audio to ``~/.cache/WaveFix/datasets/``
+   (git-ignored cache) and commit only bench manifests under
+   ``research/manifests/``.
 
 ## 4. Planned Boundaries (roadmap)
 

@@ -1,0 +1,32 @@
+[
+  {
+    "name": "general-noise_noise_freesound_2530_snr0",
+    "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711__noise_freesound_2530__snr0.wav",
+    "clean": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711.wav"
+  },
+  {
+    "name": "general-noise_noise_freesound_2530_snr5",
+    "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711__noise_freesound_2530__snr5.wav",
+    "clean": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711.wav"
+  },
+  {
+    "name": "general-noise_noise_freesound_2530_snr10",
+    "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711__noise_freesound_2530__snr10.wav",
+    "clean": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711.wav"
+  },
+  {
+    "name": "general-noise_noise_freesound_573577_snr0",
+    "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711__noise_freesound_573577__snr0.wav",
+    "clean": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711.wav"
+  },
+  {
+    "name": "general-noise_noise_freesound_573577_snr5",
+    "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711__noise_freesound_573577__snr5.wav",
+    "clean": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711.wav"
+  },
+  {
+    "name": "general-noise_noise_freesound_573577_snr10",
+    "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711__noise_freesound_573577__snr10.wav",
+    "clean": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711.wav"
+  }
+]
