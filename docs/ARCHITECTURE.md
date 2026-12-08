@@ -97,7 +97,7 @@ The model registry lives in `df/adapters/registry.py` with the bundled manifest 
 
 ### 5.3 Subprocess runtime (implemented)
 
-`df/adapters/subprocess.py` implements `SubprocessAdapter(ModelAdapter)`, which runs a model in an isolated subprocess via a dedicated runner (`<venv_python> <runner> --load --device <device>`), keeping the runner alive across chunks of one job; `process_chunk` exchanges one JSON request/response line per chunk with a base64 float32 little-endian payload, and `close` terminates the runner.
+`df/adapters/subprocess.py` implements `SubprocessAdapter(ModelAdapter)`, which runs a model in an isolated subprocess via a dedicated runner (`<venv_python> <runner> --load --device <device>` — all subprocess entries share the single interpreter `research/venvs/shared/bin/python`, bootstrapped by `research/setup_shared.sh`), keeping the runner alive across chunks of one job; `process_chunk` exchanges one JSON request/response line per chunk with a base64 float32 little-endian payload, and `close` terminates the runner.
 
 ### 5.4 Device resolution
 

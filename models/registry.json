@@ -30,7 +30,7 @@
     "version": "1.0.0",
     "isolation": "subprocess",
     "runner": "research/scripts/roformer_runner.py",
-    "venv_python": "research/venvs/roformer/bin/python",
+    "venv_python": "research/venvs/shared/bin/python",
     "criterion_class": "offline",
     "evidence": "docs/reports/r11-general-noise.json (model=melband-denoise, general-noise rows: si_sdr +3.18 dB vs DFN3, matches DNSMOS, RTF 4.49 offline-only; music-noise specialist that generalizes to general-noise speech but is not real-time)"
   },
@@ -43,7 +43,7 @@
     "version": "0.4.1",
     "isolation": "subprocess",
     "runner": "research/scripts/demucs_runner.py",
-    "venv_python": "research/venvs/demucs/bin/python",
+    "venv_python": "research/venvs/shared/bin/python",
     "criterion_class": "offline",
     "evidence": "docs/reports/r1-separation.json (model=demucs, task=separate rows)"
   },
@@ -56,7 +56,7 @@
     "version": "1.0.0",
     "isolation": "subprocess",
     "runner": "research/scripts/roformer_runner.py",
-    "venv_python": "research/venvs/roformer/bin/python"
+    "venv_python": "research/venvs/shared/bin/python"
   },
   {
     "name": "roformer-sep",
@@ -67,7 +67,7 @@
     "version": "1.0.0",
     "isolation": "subprocess",
     "runner": "research/scripts/roformer_runner.py",
-    "venv_python": "research/venvs/roformer/bin/python",
+    "venv_python": "research/venvs/shared/bin/python",
     "criterion_class": "offline",
     "evidence": "docs/reports/r1-separation.json (model=roformer-sep, task=separate rows)"
   },
@@ -80,7 +80,7 @@
     "version": "1.0.0",
     "isolation": "subprocess",
     "runner": "research/scripts/gtcrn_runner.py",
-    "venv_python": "research/venvs/gtcrn/bin/python",
+    "venv_python": "research/venvs/shared/bin/python",
     "criterion_class": "",
     "evidence": "docs/reports/r11-general-noise.json (model=gtcrn, general-noise rows: si_sdr -9.85 dB vs DFN3, DNSMOS lower; DNS3-lineage general-noise model underperforms DFN3 on general noise and bundled — not adopted)"
   },
@@ -93,8 +93,8 @@
     "version": "0.1.3",
     "isolation": "subprocess",
     "runner": "research/scripts/voicefixer_runner.py",
-    "venv_python": "research/venvs/voicefixer/bin/python",
+    "venv_python": "research/venvs/shared/bin/python",
     "criterion_class": "offline",
-    "evidence": ""
+    "evidence": "docs/reports/r12-position.json (video3 rows: DNSMOS 3.4796 voicefixer-alone)"
   }
 ]

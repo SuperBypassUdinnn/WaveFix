@@ -18,7 +18,7 @@ there as the `stages` array of each row, produced by
 | Chains | `voicefixer`; `DeepFilterNet2 -> voicefixer`; `DeepFilterNet3 -> voicefixer`; `DeepFilterNet2` (control); `DeepFilterNet3` (control) |
 | Metrics | si_sdr (ref=clean), DNSMOS OVRL, RTF, duration |
 | Device | cpu for all stages (voicefixer research venv is CPU-only; DFN stages pinned to cpu so features and weights agree) |
-| Fixture manifests | `research/manifests/general-noise.json` (sha256 `d69c5644c0eb...3331`, 6 pairs: freesound_2530 / freesound_573577 x 0/5/10 dB SNR, clean references available); `research/manifests/video3.json` (sha256 `11b17208260a...5b88ca`, 1 file, ~224 s muffled dialogue, no clean reference -> DNSMOS only, `si_sdr_db: null`) |
+| Fixture manifests | `research/manifests/general-noise.json` (sha256 `d69c5644c0eb...3331`, 6 pairs: freesound_2530 / freesound_573577 x 0/5/10 dB SNR, clean references available); `research/manifests/video3.json` (sha256 `11b17208260a...b88bca1f`, 1 file, ~224 s muffled dialogue, no clean reference -> DNSMOS only, `si_sdr_db: null`) |
 | Voicefixer | offline whole-clip 44.1 kHz vocoder in `research/venvs/voicefixer`; chunks arrive at the 48 kHz boundary rate, are resampled 48k <-> 44.1k around restoration, and the chain output is normalized to the 48 kHz input rate; weights at `~/.cache/voicefixer/`, never committed |
 | Total wall time | ~45 minutes (voicefixer runs dominate; controller ruling permits > 20 min for offline voicefixer runs) |
 
