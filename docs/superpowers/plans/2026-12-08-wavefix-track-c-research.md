@@ -192,6 +192,68 @@
 - [ ] **Step 1:** Full gates (`pytest tests -q`, `verify_pipeline.py --fast`); record R1/R2 headline outcomes in F-003; update Plan 02 status.
 - [ ] **Step 2:** Commit `docs(backlog): complete F-003 model research verification`.
 
+## R1.1 addendum — general-noise experiment wave (user-directed, 2026-12-08)
+
+User observation: `melband-denoise` (aufr33) is a MUSIC-noise specialist — on
+general/environmental noise (wind) it removes nothing. R1.1 therefore tests
+models from the DNS-lineage (general-noise training, like DFN3) on
+general-noise fixtures built deterministically from in-repo assets.
+
+### Task R1.1-a: general-noise fixture generator + manifest
+
+**Files:**
+- Create: `research/scripts/build_general_noise_fixtures.py`, `research/manifests/general-noise.json`
+- Test: `tests/test_general_noise_fixtures.py`
+
+**Interfaces:**
+- Consumes: `assets/clean_freesound_33711.wav` (clean speech), `assets/noise_freesound_2530.wav` (34 s stereo), `assets/noise_freesound_573577.wav` (5 s mono).
+- Produces: deterministic synthetic mixtures (clean speech + each noise at 0/5/10 dB SNR, seeded RNG, 48 kHz mono wav pairs) written to `~/.cache/WaveFix/datasets/general-noise/` with `research/manifests/general-noise.json` in the existing bench manifest format; generator is idempotent (same seed -> same files).
+
+- [ ] **Step 1:** Write the failing test: generator produces >= 6 pairs, manifest loads via `load_fixtures`, audio lengths match, regeneration is byte-stable (same seed). Skip mixing when `assets/` absent.
+- [ ] **Step 2:** Implement the generator (numpy mixing at target SNR: scale noise to achieve 10*log10(signal power / noise power) over the mixture window); run it; commit `feat(research): general-noise fixture generator and manifest`.
+
+### Task R1.1-b: gtcrn runner + registry entry
+
+**Files:**
+- Create: `research/setup_gtcrn.sh`, `research/scripts/gtcrn_runner.py`, registry entry `gtcrn`
+- Test: extend `tests/test_separation_adapters.py` or new `tests/test_gtcrn_adapter.py`
+
+**Interfaces:**
+- Consumes: Task C-3 subprocess runtime; acquired gtcrn weights (MIT, DNS3 = general-noise training) under `~/.cache/WaveFix/models/gtcrn/`.
+- Produces: `gtcrn` runnable end to end through `wavefix enhance -m gtcrn --json` (subprocess isolation; gtcrn is a real-time 48k->16k? model — pin the model's actual SR from its config in the runner and resample at the boundary like every other adapter).
+
+- [ ] **Step 1:** Write the failing e2e test (skip-if-weights/venv-absent, never download): `main(["enhance", fixture, "-m", "gtcrn", "--json", "--device", "cpu"])` returns 0 with `result_final`.
+- [ ] **Step 2:** Implement `setup_gtcrn.sh` + runner (gtcrn inference per its official repo usage; chunk continuity via the runner's internal state like the roformer runner) -> PASS.
+- [ ] **Step 3:** Gate exit 0; commit `feat(research): gtcrn subprocess adapter (general-noise DNS lineage)`.
+
+### Task R1.1-c: DFN2 comparison baseline
+
+**Files:**
+- Modify: `models/registry.json` (add `DeepFilterNet2` entry, adapter `dfn3`, weights resolved via `maybe_download_model("DeepFilterNet2")` from upstream), `research/CANDIDATES.md`
+- Test: `tests/test_registry.py` extension
+
+**Interfaces:**
+- Consumes: `DFN3Adapter` — extend `load()` to accept the spec's `weights` dir (init_df(model_base_dir=weights) when weights resolve to a directory) so one adapter serves the DFN family.
+
+- [ ] **Step 1:** Write the failing test: `resolve_model("DeepFilterNet2")` returns a spec whose weights flow into the adapter (skip-if-weights-absent e2e like Task 6).
+- [ ] **Step 2:** Implement weights-aware load -> PASS; commit `feat(adapters): dfn family weights-aware loading for DFN2 baseline`.
+
+### Task R1.1-d: speech-denoise roformer search (conditional)
+
+**Files:**
+- Modify: `research/CANDIDATES.md`, `research/LICENSES.md`; conditional runner work only if a true DNS-trained roformer denoise ckpt is found with a workable license.
+
+- [ ] **Step 1:** Web-search for DNS-trained MelBand/BS-Roformer speech-denoise checkpoints (community MSST releases); record findings in CANDIDATES.md with URLs + licenses. If none is found with a clear license, close this task with the negative result recorded (that IS the deliverable).
+- [ ] **Step 2:** If found: reuse the Task C-4 runner pattern for the new ckpt; commit accordingly.
+
+### Task R1.1-e: R1.1 benchmark + honest adoption decision
+
+**Files:**
+- Modify: `docs/reports/r11-general-noise.json`, `docs/reports/r11-summary.md`, `models/registry.json` (possible demotion/re-label of `melband-denoise` to a music-noise specialist note), F-003
+
+- [ ] **Step 1:** Run R1.1 bench: all runnable enhance models on `general-noise.json` (+ bundled for continuity), cpu+gpu labeled.
+- [ ] **Step 2:** Commit reports + adoption decision: `docs(research): R1.1 general-noise benchmark reports`.
+
 ## Deferred to later plans
 
 - Sub-project B (WaveFix Studio) keeps its own plan; the GUI's model selector consumes the registry built here.
