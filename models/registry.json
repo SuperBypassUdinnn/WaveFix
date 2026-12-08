@@ -59,5 +59,18 @@
     "venv_python": "research/venvs/roformer/bin/python",
     "criterion_class": "offline",
     "evidence": "docs/reports/r1-separation.json (model=roformer-sep, task=separate rows)"
+  },
+  {
+    "name": "gtcrn",
+    "task": "enhance",
+    "adapter": "subprocess",
+    "weights": "/home/superbypassudin/.cache/WaveFix/models/gtcrn/model_trained_on_dns3.tar",
+    "license": "MIT (upstream Xiaobin-Rong/gtcrn; model asset license unconfirmed)",
+    "version": "1.0.0",
+    "isolation": "subprocess",
+    "runner": "research/scripts/gtcrn_runner.py",
+    "venv_python": "research/venvs/gtcrn/bin/python",
+    "criterion_class": "offline",
+    "evidence": "research track C (general-noise DNS3 lineage)"
   }
 ]
