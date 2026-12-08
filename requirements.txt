@@ -6,8 +6,9 @@ charset-normalizer==3.4.7
 cuda-bindings==13.3.1
 cuda-pathfinder==1.5.5
 cuda-toolkit==13.0.3.0
--e git+https://github.com/SuperBypassUdinnn/DeepFilterNet@58b3a101deb832a2c3da19b8051956e2bd4a4874#egg=DeepFilterLib&subdirectory=pyDF
--e git+https://github.com/SuperBypassUdinnn/DeepFilterNet@58b3a101deb832a2c3da19b8051956e2bd4a4874#egg=DeepFilterNet&subdirectory=DeepFilterNet
+# DeepFilterLib (pyDF) and df are installed from the LOCAL checkout for WaveFix
+development: build the pyDF wheel with `maturin build --release -m pyDF/Cargo.toml`,
+install it into the venv, and run with PYTHONPATH=DeepFilterNet.
 filelock==3.29.4
 fsspec==2026.4.0
 idna==3.18
