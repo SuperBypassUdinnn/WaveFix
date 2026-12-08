@@ -6,7 +6,9 @@
     "weights": null,
     "license": "MIT",
     "version": "0.5.7",
-    "isolation": "in_process"
+    "isolation": "in_process",
+    "criterion_class": "live",
+    "evidence": "docs/reports/r1-enhance.json (model=DeepFilterNet3, enhance rows)"
   },
   {
     "name": "melband-denoise",
@@ -17,7 +19,9 @@
     "version": "1.0.0",
     "isolation": "subprocess",
     "runner": "research/scripts/roformer_runner.py",
-    "venv_python": "research/venvs/roformer/bin/python"
+    "venv_python": "research/venvs/roformer/bin/python",
+    "criterion_class": "offline",
+    "evidence": "docs/reports/r1-enhance.json (model=melband-denoise, enhance rows)"
   },
   {
     "name": "demucs",
@@ -28,7 +32,9 @@
     "version": "0.4.1",
     "isolation": "subprocess",
     "runner": "research/scripts/demucs_runner.py",
-    "venv_python": "research/venvs/demucs/bin/python"
+    "venv_python": "research/venvs/demucs/bin/python",
+    "criterion_class": "offline",
+    "evidence": "docs/reports/r1-separation.json (model=demucs, task=separate rows)"
   },
   {
     "name": "dereverb-bs-roformer",
@@ -50,6 +56,8 @@
     "version": "1.0.0",
     "isolation": "subprocess",
     "runner": "research/scripts/roformer_runner.py",
-    "venv_python": "research/venvs/roformer/bin/python"
+    "venv_python": "research/venvs/roformer/bin/python",
+    "criterion_class": "offline",
+    "evidence": "docs/reports/r1-separation.json (model=roformer-sep, task=separate rows)"
   }
 ]

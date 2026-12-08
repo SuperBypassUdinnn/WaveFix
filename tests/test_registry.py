@@ -25,6 +25,15 @@ EXPECTED_DFN3 = ModelSpec(
     license="MIT",
     version="0.5.7",
     isolation="in_process",
+    criterion_class="live",
+    evidence="docs/reports/r1-enhance.json (model=DeepFilterNet3, enhance rows)",
+)
+
+
+ADOPTED_ENTRIES: tuple[tuple[str, str, str], ...] = (
+    ("melband-denoise", "offline", "docs/reports/r1-enhance.json"),
+    ("demucs", "offline", "docs/reports/r1-separation.json"),
+    ("roformer-sep", "offline", "docs/reports/r1-separation.json"),
 )
 
 
@@ -41,6 +50,25 @@ def test_load_registry_returns_bundled_deepfilternet3(tmp_path, monkeypatch):
     _patch_cache(monkeypatch, tmp_path)
     specs = load_registry()
     assert EXPECTED_DFN3 in specs
+
+
+@pytest.mark.parametrize("name,expected_class,evidence_report", ADOPTED_ENTRIES)
+def test_adopted_entry_resolves_with_criterion_class(
+    tmp_path, monkeypatch, name, expected_class, evidence_report
+):
+    _patch_cache(monkeypatch, tmp_path)
+    spec = resolve_model(name)
+    assert spec.criterion_class == expected_class
+    assert spec.evidence.startswith(evidence_report)
+
+
+def test_every_registry_spec_carries_criterion_class_and_evidence(tmp_path, monkeypatch):
+    _patch_cache(monkeypatch, tmp_path)
+    specs = load_registry()
+    assert specs
+    for spec in specs:
+        assert isinstance(spec.criterion_class, str)
+        assert isinstance(spec.evidence, str)
 
 
 def test_user_cache_manifest_overrides_bundled(tmp_path, monkeypatch):

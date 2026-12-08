@@ -45,6 +45,8 @@ class ModelSpec:
     isolation: str
     runner: str | None = None
     venv_python: str | None = None
+    criterion_class: str = ""
+    evidence: str = ""
 
 
 def _spec_from_dict(data: dict) -> ModelSpec:
@@ -58,6 +60,8 @@ def _spec_from_dict(data: dict) -> ModelSpec:
         isolation=data["isolation"],
         runner=data.get("runner"),
         venv_python=data.get("venv_python"),
+        criterion_class=data.get("criterion_class", ""),
+        evidence=data.get("evidence", ""),
     )
 
 
