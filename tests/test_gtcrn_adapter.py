@@ -6,6 +6,7 @@ weights are absent. Tests never download packages or weights.
 
 from __future__ import annotations
 
+import subprocess
 import wave
 from pathlib import Path
 
@@ -123,3 +124,57 @@ def test_gtcrn_stereo_preserves_channels() -> None:
         adapter.close()
     assert enhanced.shape == (2, smoke.shape[-1]), enhanced.shape
     assert enhanced.dtype == np.float32
+
+
+@requires_gtcrn
+def test_gtcrn_upstream_equivalence(tmp_path: Path) -> None:
+    """Output of gtcrn_runner via adapter matches direct upstream infer.py output."""
+    audio, fixture_sr = _load_fixture_mono()
+    audio = _resample(audio, fixture_sr, GTCRN_SR)
+    smoke = audio[:, :GTCRN_SR]
+
+    input_npy = tmp_path / "input.npy"
+    upstream_npy = tmp_path / "upstream.npy"
+    np.save(input_npy, smoke[0])
+
+    code = f"""
+import numpy as np
+import torch
+from third_party.gtcrn import GTCRN
+
+sig = torch.from_numpy(np.load(r"{input_npy}"))
+device = torch.device("cpu")
+model = GTCRN().eval()
+ckpt = torch.load(r"{GTCRN_WEIGHTS}", map_location=device, weights_only=False)
+if isinstance(ckpt, dict) and "model" in ckpt:
+    ckpt = ckpt["model"]
+model.load_state_dict(ckpt)
+
+win = torch.hann_window(512).pow(0.5)
+spec_c = torch.stft(sig, 512, 256, 512, win, return_complex=True)
+spec_ri = torch.view_as_real(spec_c.contiguous())[None]
+with torch.no_grad():
+    out_ri = model(spec_ri)[0]
+out_c = torch.view_as_complex(out_ri.contiguous())
+upstream_enh = torch.istft(out_c, 512, 256, 512, win, length=sig.shape[0]).numpy()
+np.save(r"{upstream_npy}", upstream_enh)
+"""
+    subprocess.run(
+        [str(GTCRN_VENV), "-c", code],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    upstream_enh = np.load(upstream_npy)
+
+    adapter = SubprocessAdapter(
+        _spec("gtcrn", "enhance", GTCRN_RUNNER, GTCRN_VENV, weights=str(GTCRN_WEIGHTS))
+    )
+    try:
+        adapter.load("cpu")
+        runner_enh = adapter.process_chunk(smoke)
+    finally:
+        adapter.close()
+
+    np.testing.assert_allclose(runner_enh[0], upstream_enh, rtol=1e-6, atol=1e-6)
