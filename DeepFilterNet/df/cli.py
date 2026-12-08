@@ -122,12 +122,23 @@ class _DeviceError(Exception):
 
 
 def _build_adapter(spec, args):
-    """Construct the concrete adapter named by the registry spec."""
+    """Construct the concrete adapter named by the registry spec.
+
+    For ``dfn3`` adapters the spec's weights are resolved through
+    ``ensure_weights`` (WaveFix cache, legacy cache, or upstream download) and
+    handed to the adapter so ``load()`` initializes ``init_df`` from that model
+    directory. A ``weights`` of ``None`` keeps the bundled-default behavior.
+    """
     from df.adapters.dfn3 import DFN3Adapter
     from df.adapters.subprocess import SubprocessAdapter
 
     if spec.adapter == "dfn3":
-        return DFN3Adapter(post_filter=bool(args.pf), atten_lim_db=args.atten_lim)
+        weights_dir = ensure_weights(spec)
+        return DFN3Adapter(
+            post_filter=bool(args.pf),
+            atten_lim_db=args.atten_lim,
+            weights_dir=weights_dir,
+        )
     if spec.adapter == "subprocess":
         return SubprocessAdapter(spec)
     raise RegistryError(f"unknown adapter type {spec.adapter!r} for {spec.name!r}")

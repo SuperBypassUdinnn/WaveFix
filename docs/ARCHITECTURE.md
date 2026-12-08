@@ -89,7 +89,7 @@ approved spec lands:
 
 ### 5.1 ModelAdapter protocol
 
-The single model contract is implemented in `df/adapters/`: `ModelInfo` carries model metadata (name, task, sample_rate, isolation, device_support, license, version) and `ModelAdapter` defines the `load(device)` / `process_chunk(chunk)` / `close()` interface consumed uniformly by the CLI, GUI, registry, and benchmark harness. A concrete `DFN3Adapter` for DeepFilterNet3 is implemented in `df/adapters/dfn3.py`. `DFN3Adapter.load(device)` pins `self.device` and moves the model there; `process_chunk` computes strictly on that pinned device and never re-targets `get_device()`, so an explicit `load("cpu")` is honored even when config resolves CUDA.
+The single model contract is implemented in `df/adapters/`: `ModelInfo` carries model metadata (name, task, sample_rate, isolation, device_support, license, version) and `ModelAdapter` defines the `load(device)` / `process_chunk(chunk)` / `close()` interface consumed uniformly by the CLI, GUI, registry, and benchmark harness. A concrete `DFN3Adapter` for DeepFilterNet3 is implemented in `df/adapters/dfn3.py`. `DFN3Adapter.load(device)` pins `self.device` and moves the model there; `process_chunk` computes strictly on that pinned device and never re-targets `get_device()`, so an explicit `load("cpu")` is honored even when config resolves CUDA. The adapter is weights-aware: `load()` calls `init_df(model_base_dir=<dir>)` from the spec's resolved weights directory (e.g. DeepFilterNet2, whose own config.ini/checkpoints drive ModelParams), and falls back to the bundled-default DeepFilterNet3 when `weights` is `None`.
 
 ### 5.2 Model registry (implemented)
 

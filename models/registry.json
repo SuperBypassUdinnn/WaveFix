@@ -11,6 +11,17 @@
     "evidence": "docs/reports/r1-enhance.json (model=DeepFilterNet3, enhance rows)"
   },
   {
+    "name": "DeepFilterNet2",
+    "task": "enhance",
+    "adapter": "dfn3",
+    "weights": null,
+    "license": "MIT",
+    "version": "2.0.0",
+    "isolation": "in_process",
+    "criterion_class": "",
+    "evidence": "research track C R1.1 DFN2 baseline comparison (weights downloaded via ensure_weights -> maybe_download_model)"
+  },
+  {
     "name": "melband-denoise",
     "task": "enhance",
     "adapter": "subprocess",

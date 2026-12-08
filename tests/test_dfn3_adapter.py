@@ -7,6 +7,7 @@ present in the local model cache (~/.cache/WaveFix/DeepFilterNet3 or
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -16,6 +17,7 @@ import torch
 
 from df.adapters.base import ModelInfo
 from df.adapters.dfn3 import DFN3Adapter
+from df.adapters.registry import ensure_weights, resolve_model
 from df.enhance import enhance, init_df
 from df.io import load_audio
 
@@ -52,6 +54,19 @@ requires_weights = pytest.mark.skipif(
 )
 
 
+def _dfn2_weights_available() -> bool:
+    return Path("~/.cache/WaveFix/DeepFilterNet2").expanduser().is_dir()
+
+
+requires_dfn2_weights = pytest.mark.skipif(
+    not _dfn2_weights_available() and os.environ.get("WAVEFIX_ALLOW_DOWNLOAD") != "1",
+    reason=(
+        "DeepFilterNet2 weights not cached in ~/.cache/WaveFix/DeepFilterNet2 "
+        "and WAVEFIX_ALLOW_DOWNLOAD=1 is not set"
+    ),
+)
+
+
 @requires_weights
 def test_single_chunk_matches_direct_enhance() -> None:
     audio, _ = load_audio("assets/noisy_snr0.wav", sr=48000)  # df.io
@@ -76,6 +91,28 @@ def test_chunked_processing_shapes() -> None:
     assert enhanced.dtype == np.float32
     for output in outputs:
         assert output.dtype == np.float32
+
+
+@requires_dfn2_weights
+def test_dfn2_weights_aware_load_and_process(tmp_path: Path) -> None:
+    """DFN2 (a named non-DFN3 DFN-family model) loads from its own config.ini +
+    checkpoints via init_df(model_base_dir=<dir>) and enhances 48 kHz audio."""
+    spec = resolve_model("DeepFilterNet2")
+    weights_dir = ensure_weights(spec)
+    assert Path(weights_dir).is_dir()
+    assert (Path(weights_dir) / "config.ini").is_file()
+
+    adapter = DFN3Adapter(weights_dir=weights_dir)
+    adapter.load("cpu")
+    # DFN2 is full-band 48 kHz; the rate comes from its own config.ini, not a
+    # hardcoded assumption.
+    assert adapter.sample_rate == 48000
+
+    audio, _ = load_audio("assets/noisy_snr0.wav", sr=48000)  # df.io
+    out = adapter.process_chunk(audio.numpy())
+    assert out.shape == audio.numpy().shape
+    assert out.dtype == np.float32
+    assert np.isfinite(out).all()
 
 
 def test_info_fields() -> None:

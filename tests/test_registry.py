@@ -29,6 +29,18 @@ EXPECTED_DFN3 = ModelSpec(
     evidence="docs/reports/r1-enhance.json (model=DeepFilterNet3, enhance rows)",
 )
 
+EXPECTED_DFN2 = ModelSpec(
+    name="DeepFilterNet2",
+    task="enhance",
+    adapter="dfn3",
+    weights=None,
+    license="MIT",
+    version="2.0.0",
+    isolation="in_process",
+    criterion_class="",
+    evidence="research track C R1.1 DFN2 baseline comparison (weights downloaded via ensure_weights -> maybe_download_model)",
+)
+
 
 ADOPTED_ENTRIES: tuple[tuple[str, str, str], ...] = (
     ("melband-denoise", "offline", "docs/reports/r1-enhance.json"),
@@ -102,6 +114,34 @@ def test_user_cache_manifest_overrides_bundled(tmp_path, monkeypatch):
 def test_resolve_model_by_name(tmp_path, monkeypatch):
     _patch_cache(monkeypatch, tmp_path)
     assert resolve_model("DeepFilterNet3") == EXPECTED_DFN3
+
+
+def test_resolve_model_deepfilternet2_returns_spec(tmp_path, monkeypatch):
+    _patch_cache(monkeypatch, tmp_path)
+    assert resolve_model("DeepFilterNet2") == EXPECTED_DFN2
+
+
+def test_ensure_weights_deepfilternet2_downloads_by_name(tmp_path, monkeypatch):
+    """A named non-DFN3 DFN-family model resolves via maybe_download_model(spec.name)."""
+    _patch_cache(monkeypatch, tmp_path)
+    spec = resolve_model("DeepFilterNet2")
+
+    downloaded: list[str] = []
+
+    def fake_download(name: str = "DeepFilterNet3") -> str:
+        downloaded.append(name)
+        target = tmp_path / "WaveFix" / name
+        target.mkdir(parents=True)
+        (target / "config.ini").write_text("[model]\n")
+        return str(target)
+
+    monkeypatch.setattr("df.adapters.registry.maybe_download_model", fake_download)
+
+    weights = ensure_weights(spec)
+
+    assert weights == str(tmp_path / "WaveFix" / "DeepFilterNet2")
+    assert Path(weights).is_dir()
+    assert downloaded == ["DeepFilterNet2"]
 
 
 def test_resolve_model_unknown_raises_with_available_names(tmp_path, monkeypatch):
