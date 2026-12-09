@@ -290,6 +290,74 @@ Videos are pure dialogue (no music bed to preserve).
 - [ ] **Step 1:** Run the position A/B on: (1) video3 real audio (the muffled-dialogue case, DNSMOS-only), (2) general-noise fixtures at 0 dB SNR (si_sdr + DNSMOS): configs = `voicefixer` alone, `DeepFilterNet2 -> voicefixer`, `DeepFilterNet3 -> voicefixer`, `DeepFilterNet2` alone (control), `DeepFilterNet3` alone (control).
 - [ ] **Step 2:** Commit reports `docs(research): R1.2 position A/B reports`; present the table + output files to the user for the LISTENING decision (per-user judgment on muffled-dialogue segments is the acceptance gate; DNSMOS is advisory only).
 
+## R1.3 addendum — artifact reduction + word recovery (user-directed, 2026-12-09)
+
+Listening verdict on R1.2: DFN2 -> voicefixer preferred over voicefixer-alone,
+but both remain artifact-heavy/robotic, and missing-word restoration does not
+exist yet. R1.3 attacks both: cheaper VoiceFixer mode sweep, a stronger
+48 kHz restoration/denoise backbone (MossFormer2_SE_48K, Apache-2.0), and the
+auditable word-recovery spikes (ASR + TTS, Indonesian).
+
+### Task R1.3-a: VoiceFixer mode sweep on muffled segments
+
+**Files:**
+- Create: `docs/reports/r13-voicefixer-modes.json` (+ outputs to cache)
+
+**Interfaces:**
+- Consumes: the voicefixer runner (mode parameter passed through as `mode=0/1/2`; mode 2 is documented by VoiceFixer as "more effective on seriously damaged speech").
+
+- [ ] **Step 1:** Extend the voicefixer runner to accept a `--mode` argument (default 0); run modes 0/1/2 on video3 and on the 0 dB general-noise fixtures; DNSMOS + listening files into `~/.cache/WaveFix/datasets/r13-listening/` (committed report references the cache paths).
+- [ ] **Step 2:** Commit `docs(research): R1.3-a voicefixer mode sweep`.
+
+### Task R1.3-b: MossFormer2_SE_48K onboarding
+
+**Files:**
+- Create: `research/setup_clearvoice.sh`, `research/scripts/clearvoice_runner.py`, registry entry `mossformer2-se-48k` (task enhance, isolation subprocess), `tests/test_clearvoice_adapter.py`, LICENSES/CANDIDATES rows
+- Modify: `docs/ARCHITECTURE.md` (candidate note)
+
+**Interfaces:**
+- Consumes: Task C-3 subprocess runtime; ClearVoice-Studio (Alibaba, Apache-2.0) `MossFormer2_SE_48K` — native 48 kHz, trained on ~876 h of real-world noisy speech; expects its own venv (torch; model weights auto-fetch from the framework or pinned URLs).
+
+- [ ] **Step 1:** Verify the ClearVoice-Studio license (Apache-2.0) + weight provenance; record rows BEFORE first run; `setup_clearvoice.sh` builds `research/venvs/clearvoice` (prefer uv).
+- [ ] **Step 2:** Write the failing e2e test (skip-guarded): `wavefix enhance IN -m mossformer2-se-48k --json` returns 0, output 48 kHz speech-length finite audio.
+- [ ] **Step 3:** Implement `clearvoice_runner.py` (stdio protocol; native 48 kHz — no boundary resample needed for 48 kHz input) -> PASS.
+- [ ] **Step 4:** Gate exit 0; commit `feat(research): mossformer2-se-48k subprocess adapter (48k restoration backbone)`.
+
+### Task R1.3-c: ASR word-recovery spike (Indonesian, extreme SNR)
+
+**Files:**
+- Create: `research/setup_asr.sh` (faster-whisper large-v3 in the research venv), `research/scripts/asr_probe.py` (word-level timestamps + confidence), `docs/reports/r13-asr-id.json`
+- Test: `tests/test_asr_probe.py` (offline: a tiny synthetic "speech" is not feasible without a TTS — instead the probe runs against bundled fixture audio and asserts the probe interface + confidence reporting structure; WER numbers are recorded as evidence, not asserted)
+
+**Interfaces:**
+- Produces: `asr_probe(audio, sr) -> {"words": [{"word", "start", "end", "probability"}], "text", "language"}` — run on the general-noise 0 dB fixtures with the CLEAN references as the oracle: compute word-level WER/correctness at 0 dB vs clean-audio transcription. The spike answers: how reliable is word prediction at extreme masking, per word?
+
+- [ ] **Step 1:** `setup_asr.sh` installs faster-whisper (large-v3) into the shared research venv or a dedicated one; record the model download size.
+- [ ] **Step 2:** Write the probe + run it on the 0 dB general-noise fixtures AND on the denoised outputs (DFN2, melband): the comparison answers "does denoising before ASR improve word recovery?" (the R1.3 cascade question).
+- [ ] **Step 3:** Commit evidence `docs(research): R1.3-c ASR word-recovery spike (Indonesian, 0 dB)`.
+
+### Task R1.3-d: TTS re-synthesis spike (XTTS-v2, Indonesian, research-only)
+
+**Files:**
+- Create: `research/setup_tts.sh` (XTTS-v2 — NON-COMMERCIAL license, research-only per spec 6.3), `research/scripts/tts_respeak.py`
+- Test: `tests/test_tts_respeak.py` (offline interface test; the actual cloning run is evidence)
+
+**Interfaces:**
+- Produces: `tts_respeak(text, speaker_wav, out_path)` — re-synthesizes flagged words in the original speaker's voice from a reference clip. XTTS-v2 (Coqui, CPML non-commercial) natively supports Indonesian.
+
+- [ ] **Step 1:** Setup script + LICENSES row (non-commercial, research-only); implement the interface; smoke: synthesize one Indonesian sentence cloned from a clean reference clip -> listening file.
+- [ ] **Step 2:** Commit `feat(research): tts respeak spike (xtts-v2, research-only)`.
+
+### Task R1.3-e: composition A/B + listening decision
+
+**Files:**
+- Create: `docs/reports/r13-summary.md` + listening files in cache
+
+**Interfaces:**
+- Consumes: everything above — the candidate compositions for the user to listen to on video3's muffled segments: (1) DFN2 default (control), (2) DFN2 -> best voicefixer mode, (3) mossformer2-se-48k alone, (4) DFN2 -> mossformer2, (5) any of the above + respeak on flagged words.
+
+- [ ] **Step 1:** Compose + run; commit summary; present the listening set to the user (acceptance gate: human listening on muffled segments; DNSMOS advisory).
+
 ## Deferred to later plans
 
 - Sub-project B (WaveFix Studio) keeps its own plan; the GUI's model selector consumes the registry built here.
