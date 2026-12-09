@@ -83,6 +83,9 @@ class SubprocessAdapter(ModelAdapter):
                 spawn_cmd += ["--model-name", self.spec.name]
             # --task selects single output (enhance) vs multi-stem dict (separate).
             spawn_cmd += ["--task", self.spec.task]
+            # --mode selects the VoiceFixer restoration mode (default "0").
+            if self.spec.mode:
+                spawn_cmd += ["--mode", str(self.spec.mode)]
             self._proc = subprocess.Popen(
                 spawn_cmd,
                 stdin=subprocess.PIPE,

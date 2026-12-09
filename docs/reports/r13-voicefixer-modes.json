@@ -1,0 +1,334 @@
+{
+  "task": "R1.3-a",
+  "title": "VoiceFixer mode sweep on muffled segments",
+  "date_utc": "2026-12-09T00:46:21.615905+00:00",
+  "model": "voicefixer (haoheliu/voicefixer 0.1.3, Zenodo 5600188 CC-BY-4.0)",
+  "device": "cpu",
+  "modes": [
+    0,
+    1,
+    2
+  ],
+  "inputs": [
+    "video3",
+    "general-noise_noise_freesound_2530_snr0",
+    "general-noise_noise_freesound_2530_snr5",
+    "general-noise_noise_freesound_2530_snr10",
+    "general-noise_noise_freesound_573577_snr0",
+    "general-noise_noise_freesound_573577_snr5",
+    "general-noise_noise_freesound_573577_snr10",
+    "video3",
+    "general-noise_noise_freesound_2530_snr0",
+    "general-noise_noise_freesound_2530_snr5",
+    "general-noise_noise_freesound_2530_snr10",
+    "general-noise_noise_freesound_573577_snr0",
+    "general-noise_noise_freesound_573577_snr5",
+    "general-noise_noise_freesound_573577_snr10",
+    "video3",
+    "general-noise_noise_freesound_2530_snr0",
+    "general-noise_noise_freesound_2530_snr5",
+    "general-noise_noise_freesound_2530_snr10",
+    "general-noise_noise_freesound_573577_snr0",
+    "general-noise_noise_freesound_573577_snr5",
+    "general-noise_noise_freesound_573577_snr10"
+  ],
+  "results": [
+    {
+      "input": "video3",
+      "source": "video3.json",
+      "noisy": "/home/superbypassudin/Downloads/wavefix-test/wav_src/video3.wav",
+      "clean": null,
+      "mode": 0,
+      "sr": 48000,
+      "duration_s": 224.096,
+      "dnsmos_ovrl": 2.9974,
+      "listening_file": "/home/superbypassudin/.cache/WaveFix/datasets/r13-listening/video3_mode0.wav"
+    },
+    {
+      "input": "general-noise_noise_freesound_2530_snr0",
+      "source": "general-noise.json",
+      "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711__noise_freesound_2530__snr0.wav",
+      "clean": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711.wav",
+      "mode": 0,
+      "sr": 48000,
+      "duration_s": 10.596,
+      "dnsmos_ovrl": 2.9423,
+      "listening_file": "/home/superbypassudin/.cache/WaveFix/datasets/r13-listening/clean_freesound_33711__noise_freesound_2530__snr0_mode0.wav"
+    },
+    {
+      "input": "general-noise_noise_freesound_2530_snr5",
+      "source": "general-noise.json",
+      "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711__noise_freesound_2530__snr5.wav",
+      "clean": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711.wav",
+      "mode": 0,
+      "sr": 48000,
+      "duration_s": 10.596,
+      "dnsmos_ovrl": 3.104,
+      "listening_file": "/home/superbypassudin/.cache/WaveFix/datasets/r13-listening/clean_freesound_33711__noise_freesound_2530__snr5_mode0.wav"
+    },
+    {
+      "input": "general-noise_noise_freesound_2530_snr10",
+      "source": "general-noise.json",
+      "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711__noise_freesound_2530__snr10.wav",
+      "clean": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711.wav",
+      "mode": 0,
+      "sr": 48000,
+      "duration_s": 10.596,
+      "dnsmos_ovrl": 3.1831,
+      "listening_file": "/home/superbypassudin/.cache/WaveFix/datasets/r13-listening/clean_freesound_33711__noise_freesound_2530__snr10_mode0.wav"
+    },
+    {
+      "input": "general-noise_noise_freesound_573577_snr0",
+      "source": "general-noise.json",
+      "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711__noise_freesound_573577__snr0.wav",
+      "clean": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711.wav",
+      "mode": 0,
+      "sr": 48000,
+      "duration_s": 10.596,
+      "dnsmos_ovrl": 2.803,
+      "listening_file": "/home/superbypassudin/.cache/WaveFix/datasets/r13-listening/clean_freesound_33711__noise_freesound_573577__snr0_mode0.wav"
+    },
+    {
+      "input": "general-noise_noise_freesound_573577_snr5",
+      "source": "general-noise.json",
+      "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711__noise_freesound_573577__snr5.wav",
+      "clean": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711.wav",
+      "mode": 0,
+      "sr": 48000,
+      "duration_s": 10.596,
+      "dnsmos_ovrl": 2.7079,
+      "listening_file": "/home/superbypassudin/.cache/WaveFix/datasets/r13-listening/clean_freesound_33711__noise_freesound_573577__snr5_mode0.wav"
+    },
+    {
+      "input": "general-noise_noise_freesound_573577_snr10",
+      "source": "general-noise.json",
+      "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711__noise_freesound_573577__snr10.wav",
+      "clean": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711.wav",
+      "mode": 0,
+      "sr": 48000,
+      "duration_s": 10.596,
+      "dnsmos_ovrl": 3.1255,
+      "listening_file": "/home/superbypassudin/.cache/WaveFix/datasets/r13-listening/clean_freesound_33711__noise_freesound_573577__snr10_mode0.wav"
+    },
+    {
+      "input": "video3",
+      "source": "video3.json",
+      "noisy": "/home/superbypassudin/Downloads/wavefix-test/wav_src/video3.wav",
+      "clean": null,
+      "mode": 1,
+      "sr": 48000,
+      "duration_s": 224.096,
+      "dnsmos_ovrl": 2.848,
+      "listening_file": "/home/superbypassudin/.cache/WaveFix/datasets/r13-listening/video3_mode1.wav"
+    },
+    {
+      "input": "general-noise_noise_freesound_2530_snr0",
+      "source": "general-noise.json",
+      "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711__noise_freesound_2530__snr0.wav",
+      "clean": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711.wav",
+      "mode": 1,
+      "sr": 48000,
+      "duration_s": 10.596,
+      "dnsmos_ovrl": 2.7659,
+      "listening_file": "/home/superbypassudin/.cache/WaveFix/datasets/r13-listening/clean_freesound_33711__noise_freesound_2530__snr0_mode1.wav"
+    },
+    {
+      "input": "general-noise_noise_freesound_2530_snr5",
+      "source": "general-noise.json",
+      "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711__noise_freesound_2530__snr5.wav",
+      "clean": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711.wav",
+      "mode": 1,
+      "sr": 48000,
+      "duration_s": 10.596,
+      "dnsmos_ovrl": 2.8686,
+      "listening_file": "/home/superbypassudin/.cache/WaveFix/datasets/r13-listening/clean_freesound_33711__noise_freesound_2530__snr5_mode1.wav"
+    },
+    {
+      "input": "general-noise_noise_freesound_2530_snr10",
+      "source": "general-noise.json",
+      "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711__noise_freesound_2530__snr10.wav",
+      "clean": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711.wav",
+      "mode": 1,
+      "sr": 48000,
+      "duration_s": 10.596,
+      "dnsmos_ovrl": 2.9505,
+      "listening_file": "/home/superbypassudin/.cache/WaveFix/datasets/r13-listening/clean_freesound_33711__noise_freesound_2530__snr10_mode1.wav"
+    },
+    {
+      "input": "general-noise_noise_freesound_573577_snr0",
+      "source": "general-noise.json",
+      "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711__noise_freesound_573577__snr0.wav",
+      "clean": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711.wav",
+      "mode": 1,
+      "sr": 48000,
+      "duration_s": 10.596,
+      "dnsmos_ovrl": 2.7717,
+      "listening_file": "/home/superbypassudin/.cache/WaveFix/datasets/r13-listening/clean_freesound_33711__noise_freesound_573577__snr0_mode1.wav"
+    },
+    {
+      "input": "general-noise_noise_freesound_573577_snr5",
+      "source": "general-noise.json",
+      "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711__noise_freesound_573577__snr5.wav",
+      "clean": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711.wav",
+      "mode": 1,
+      "sr": 48000,
+      "duration_s": 10.596,
+      "dnsmos_ovrl": 2.9575,
+      "listening_file": "/home/superbypassudin/.cache/WaveFix/datasets/r13-listening/clean_freesound_33711__noise_freesound_573577__snr5_mode1.wav"
+    },
+    {
+      "input": "general-noise_noise_freesound_573577_snr10",
+      "source": "general-noise.json",
+      "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711__noise_freesound_573577__snr10.wav",
+      "clean": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711.wav",
+      "mode": 1,
+      "sr": 48000,
+      "duration_s": 10.596,
+      "dnsmos_ovrl": 3.0975,
+      "listening_file": "/home/superbypassudin/.cache/WaveFix/datasets/r13-listening/clean_freesound_33711__noise_freesound_573577__snr10_mode1.wav"
+    },
+    {
+      "input": "video3",
+      "source": "video3.json",
+      "noisy": "/home/superbypassudin/Downloads/wavefix-test/wav_src/video3.wav",
+      "clean": null,
+      "mode": 2,
+      "sr": 48000,
+      "duration_s": 224.096,
+      "dnsmos_ovrl": 2.8062,
+      "listening_file": "/home/superbypassudin/.cache/WaveFix/datasets/r13-listening/video3_mode2.wav"
+    },
+    {
+      "input": "general-noise_noise_freesound_2530_snr0",
+      "source": "general-noise.json",
+      "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711__noise_freesound_2530__snr0.wav",
+      "clean": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711.wav",
+      "mode": 2,
+      "sr": 48000,
+      "duration_s": 10.596,
+      "dnsmos_ovrl": 2.8336,
+      "listening_file": "/home/superbypassudin/.cache/WaveFix/datasets/r13-listening/clean_freesound_33711__noise_freesound_2530__snr0_mode2.wav"
+    },
+    {
+      "input": "general-noise_noise_freesound_2530_snr5",
+      "source": "general-noise.json",
+      "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711__noise_freesound_2530__snr5.wav",
+      "clean": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711.wav",
+      "mode": 2,
+      "sr": 48000,
+      "duration_s": 10.596,
+      "dnsmos_ovrl": 2.9773,
+      "listening_file": "/home/superbypassudin/.cache/WaveFix/datasets/r13-listening/clean_freesound_33711__noise_freesound_2530__snr5_mode2.wav"
+    },
+    {
+      "input": "general-noise_noise_freesound_2530_snr10",
+      "source": "general-noise.json",
+      "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711__noise_freesound_2530__snr10.wav",
+      "clean": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711.wav",
+      "mode": 2,
+      "sr": 48000,
+      "duration_s": 10.596,
+      "dnsmos_ovrl": 2.7991,
+      "listening_file": "/home/superbypassudin/.cache/WaveFix/datasets/r13-listening/clean_freesound_33711__noise_freesound_2530__snr10_mode2.wav"
+    },
+    {
+      "input": "general-noise_noise_freesound_573577_snr0",
+      "source": "general-noise.json",
+      "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711__noise_freesound_573577__snr0.wav",
+      "clean": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711.wav",
+      "mode": 2,
+      "sr": 48000,
+      "duration_s": 10.596,
+      "dnsmos_ovrl": 2.9796,
+      "listening_file": "/home/superbypassudin/.cache/WaveFix/datasets/r13-listening/clean_freesound_33711__noise_freesound_573577__snr0_mode2.wav"
+    },
+    {
+      "input": "general-noise_noise_freesound_573577_snr5",
+      "source": "general-noise.json",
+      "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711__noise_freesound_573577__snr5.wav",
+      "clean": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711.wav",
+      "mode": 2,
+      "sr": 48000,
+      "duration_s": 10.596,
+      "dnsmos_ovrl": 3.1591,
+      "listening_file": "/home/superbypassudin/.cache/WaveFix/datasets/r13-listening/clean_freesound_33711__noise_freesound_573577__snr5_mode2.wav"
+    },
+    {
+      "input": "general-noise_noise_freesound_573577_snr10",
+      "source": "general-noise.json",
+      "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711__noise_freesound_573577__snr10.wav",
+      "clean": "/home/superbypassudin/.cache/WaveFix/datasets/general-noise/clean_freesound_33711.wav",
+      "mode": 2,
+      "sr": 48000,
+      "duration_s": 10.596,
+      "dnsmos_ovrl": 3.1061,
+      "listening_file": "/home/superbypassudin/.cache/WaveFix/datasets/r13-listening/clean_freesound_33711__noise_freesound_573577__snr10_mode2.wav"
+    }
+  ],
+  "verdict": {
+    "video3": {
+      "best_mode": 0,
+      "best_dnsmos_ovrl": 2.9974,
+      "modes": {
+        "0": 2.9974,
+        "1": 2.848,
+        "2": 2.8062
+      }
+    },
+    "general-noise_noise_freesound_2530_snr0": {
+      "best_mode": 0,
+      "best_dnsmos_ovrl": 2.9423,
+      "modes": {
+        "0": 2.9423,
+        "1": 2.7659,
+        "2": 2.8336
+      }
+    },
+    "general-noise_noise_freesound_2530_snr5": {
+      "best_mode": 0,
+      "best_dnsmos_ovrl": 3.104,
+      "modes": {
+        "0": 3.104,
+        "1": 2.8686,
+        "2": 2.9773
+      }
+    },
+    "general-noise_noise_freesound_2530_snr10": {
+      "best_mode": 0,
+      "best_dnsmos_ovrl": 3.1831,
+      "modes": {
+        "0": 3.1831,
+        "1": 2.9505,
+        "2": 2.7991
+      }
+    },
+    "general-noise_noise_freesound_573577_snr0": {
+      "best_mode": 2,
+      "best_dnsmos_ovrl": 2.9796,
+      "modes": {
+        "0": 2.803,
+        "1": 2.7717,
+        "2": 2.9796
+      }
+    },
+    "general-noise_noise_freesound_573577_snr5": {
+      "best_mode": 2,
+      "best_dnsmos_ovrl": 3.1591,
+      "modes": {
+        "0": 2.7079,
+        "1": 2.9575,
+        "2": 3.1591
+      }
+    },
+    "general-noise_noise_freesound_573577_snr10": {
+      "best_mode": 0,
+      "best_dnsmos_ovrl": 3.1255,
+      "modes": {
+        "0": 3.1255,
+        "1": 3.0975,
+        "2": 3.1061
+      }
+    }
+  },
+  "note": "Listening files are cached under ~/.cache/WaveFix/datasets/r13-listening/ and are NOT committed; paths above are cache paths."
+}

@@ -116,19 +116,21 @@ def load_voicefixer(device: str):
     return model
 
 
-def restore_buffer(model, audio: np.ndarray, sr_in: int, device: str) -> np.ndarray:
+def restore_buffer(model, audio: np.ndarray, sr_in: int, device: str, mode: int = 0) -> np.ndarray:
     """Run VoiceFixer restoration on the complete ``audio`` ([C, T] at ``sr_in``).
 
     VoiceFixer is 44.1 kHz and mono. Resample to 44.1 kHz, mix channels to
     mono, restore, resample back to ``sr_in`` and tile to ``C`` channels so the
-    result matches the input channel count and length.
+    result matches the input channel count and length. ``mode`` selects the
+    VoiceFixer restoration mode (0 default; 2 documented as more effective on
+    seriously damaged speech).
     """
     channels, total = audio.shape
     mono = audio.mean(axis=0) if channels > 1 else np.ascontiguousarray(audio[0])
     mono_44k = librosa.resample(mono, orig_sr=sr_in, target_sr=MODEL_SR).astype(np.float32)
     use_cuda = device.startswith("cuda")
     with torch.no_grad():
-        restored_44k = model.restore_inmem(mono_44k, cuda=use_cuda, mode=0)
+        restored_44k = model.restore_inmem(mono_44k, cuda=use_cuda, mode=mode)
     if isinstance(restored_44k, np.ndarray) and restored_44k.ndim == 2:
         restored_44k = restored_44k[0]
     restored_44k = np.ascontiguousarray(restored_44k, dtype=np.float32).reshape(-1)
@@ -155,6 +157,13 @@ def main() -> int:
         "--task",
         default="restore",
         help="task type (accepted for protocol compatibility; VoiceFixer only restores)",
+    )
+    parser.add_argument(
+        "--mode",
+        type=int,
+        default=0,
+        choices=(0, 1, 2),
+        help="VoiceFixer restoration mode (0 default; 2 more effective on seriously damaged speech)",
     )
     args = parser.parse_args()
 
@@ -204,7 +213,9 @@ def main() -> int:
             buffer.append(np.ascontiguousarray(audio, dtype=np.float32))
             try:
                 full = np.concatenate(buffer, axis=-1)  # [C, total] at sr
-                restored = restore_buffer(model, full, sr, device)  # whole-clip restoration
+                restored = restore_buffer(
+                    model, full, sr, device, mode=args.mode
+                )  # whole-clip restoration
                 end = start + int(audio.shape[-1])
                 seg = restored[:, start:end]
                 respond(

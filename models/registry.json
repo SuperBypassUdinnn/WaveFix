@@ -94,6 +94,7 @@
     "isolation": "subprocess",
     "runner": "research/scripts/voicefixer_runner.py",
     "venv_python": "research/venvs/shared/bin/python",
+    "mode": "0",
     "criterion_class": "offline",
     "evidence": "docs/reports/r12-position.json (video3 rows: DNSMOS 3.4796 voicefixer-alone)"
   }

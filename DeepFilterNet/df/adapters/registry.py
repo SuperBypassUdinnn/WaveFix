@@ -47,6 +47,7 @@ class ModelSpec:
     venv_python: str | None = None
     criterion_class: str = ""
     evidence: str = ""
+    mode: str = "0"
 
 
 def _spec_from_dict(data: dict) -> ModelSpec:
@@ -62,6 +63,7 @@ def _spec_from_dict(data: dict) -> ModelSpec:
         venv_python=data.get("venv_python"),
         criterion_class=data.get("criterion_class", ""),
         evidence=data.get("evidence", ""),
+        mode=str(data.get("mode", "0")),
     )
 
 
