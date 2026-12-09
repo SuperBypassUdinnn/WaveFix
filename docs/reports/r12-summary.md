@@ -69,3 +69,13 @@ subprocess stage's `config.use_defaults(allow_reload=True)` clobbered the df tra
 `DEVICE` pin an in-process DFN stage set at load, so mixed chains ran features on
 cuda with cpu weights; the pin is now re-pinned for every in-process stage after a
 chain loads. Docs touch: `docs/ARCHITECTURE.md` (one line, section 7, R1.2-b).
+
+## Listening verdict (user, 2026-12-09)
+
+The user preferred DFN2 -> voicefixer over voicefixer-alone on the muffled-dialogue
+segments of video3: voicefixer-alone produces more robotic/artifacted dialogue
+(its generative stage hallucinates more on the raw heavily-degraded input).
+DNSMOS disagreed (3.4796 alone > 3.2806 cascade) - recorded as advisory-only
+for restoration adoption; human listening is the acceptance gate. Both variants
+remain unsatisfactory overall (artifacts, robotic timbre, no missing-word
+restoration) - driving the R1.3 cycle.
