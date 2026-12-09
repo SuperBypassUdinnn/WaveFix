@@ -19,7 +19,7 @@ from df.cli import main
 REPO_ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = REPO_ROOT / "assets" / "noisy_snr0.wav"  # bundled bench fixture, 48 kHz mono
 
-VOICEFIXER_VENV_PY = REPO_ROOT / "research" / "venvs" / "voicefixer" / "bin" / "python"
+VOICEFIXER_VENV_PY = REPO_ROOT / "research" / "venvs" / "shared" / "bin" / "python"
 # VoiceFixer analysis-module checkpoint, cached at ~/.cache/voicefixer/ on first use.
 VOICEFIXER_CKPT = (
     Path.home() / ".cache" / "voicefixer" / "analysis_module" / "checkpoints" / "vf.ckpt"

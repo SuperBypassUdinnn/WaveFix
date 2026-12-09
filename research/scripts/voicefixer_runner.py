@@ -103,16 +103,20 @@ def _match_length(audio: np.ndarray, total: int) -> np.ndarray:
 
 
 def load_voicefixer(device: str):
-    """Load the VoiceFixer restoration model (CPU)."""
+    """Load the VoiceFixer restoration model.
+
+    The VoiceFixer() constructor always materializes on CPU; the actual
+    device placement happens per restore call via the ``cuda`` flag
+    (restore_inmem moves the model and vocoder with try_tensor_cuda).
+    """
     from voicefixer import VoiceFixer  # noqa: E402 - voicefixer lives in this venv
 
     model = VoiceFixer()
-    model = model.cpu() if device != "cuda" else model
     model.eval()
     return model
 
 
-def restore_buffer(model, audio: np.ndarray, sr_in: int) -> np.ndarray:
+def restore_buffer(model, audio: np.ndarray, sr_in: int, device: str) -> np.ndarray:
     """Run VoiceFixer restoration on the complete ``audio`` ([C, T] at ``sr_in``).
 
     VoiceFixer is 44.1 kHz and mono. Resample to 44.1 kHz, mix channels to
@@ -122,8 +126,9 @@ def restore_buffer(model, audio: np.ndarray, sr_in: int) -> np.ndarray:
     channels, total = audio.shape
     mono = audio.mean(axis=0) if channels > 1 else np.ascontiguousarray(audio[0])
     mono_44k = librosa.resample(mono, orig_sr=sr_in, target_sr=MODEL_SR).astype(np.float32)
+    use_cuda = device.startswith("cuda")
     with torch.no_grad():
-        restored_44k = model.restore_inmem(mono_44k, cuda=False, mode=0)
+        restored_44k = model.restore_inmem(mono_44k, cuda=use_cuda, mode=0)
     if isinstance(restored_44k, np.ndarray) and restored_44k.ndim == 2:
         restored_44k = restored_44k[0]
     restored_44k = np.ascontiguousarray(restored_44k, dtype=np.float32).reshape(-1)
@@ -199,7 +204,7 @@ def main() -> int:
             buffer.append(np.ascontiguousarray(audio, dtype=np.float32))
             try:
                 full = np.concatenate(buffer, axis=-1)  # [C, total] at sr
-                restored = restore_buffer(model, full, sr)  # whole-clip restoration
+                restored = restore_buffer(model, full, sr, device)  # whole-clip restoration
                 end = start + int(audio.shape[-1])
                 seg = restored[:, start:end]
                 respond(
