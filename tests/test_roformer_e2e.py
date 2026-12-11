@@ -1,7 +1,7 @@
 """End-to-end test for `wavefix enhance -m melband-denoise --json` (Task C-4).
 
 Runs the CLI through df.cli.main(argv). Skips when the melband-denoise
-checkpoint or the roformer research venv is absent -- never downloads.
+checkpoint or the shared research venv is absent -- never downloads.
 """
 
 from __future__ import annotations
@@ -18,13 +18,13 @@ CKPT = Path(
     "ultimatevocalremovergui/models/MDX_Net_Models/"
     "denoise_mel_band_roformer_aufr33_sdr_27.9959.ckpt"
 )
-ROFORMER_VENV_PY = REPO_ROOT / "research" / "venvs" / "roformer" / "bin" / "python"
+ROFORMER_VENV_PY = REPO_ROOT / "research" / "venvs" / "shared" / "bin" / "python"
 
 requires_melband = pytest.mark.skipif(
     not CKPT.is_file() or not ROFORMER_VENV_PY.is_file(),
     reason=(
         "melband-denoise e2e requires the checkpoint and the roformer research "
-        "venv (research/venvs/roformer/bin/python); neither is downloaded by tests"
+        "venv (research/venvs/shared/bin/python); neither is downloaded by tests"
     ),
 )
 

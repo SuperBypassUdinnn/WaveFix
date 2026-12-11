@@ -168,7 +168,7 @@ def test_run_bench_returns_one_row_writes_report(tmp_path: Path) -> None:
         "device_effective",
     }
     assert required.issubset(set(row.keys())), row.keys()
-    # dnsmos_ovrl is optional: only present when the research metrics venv can
+    # dnsmos_ovrl is optional: only present when the research shared research venv can
     # score (it is absent in environments without onnxruntime).
     if "dnsmos_ovrl" in row:
         assert isinstance(row["dnsmos_ovrl"], float)

@@ -1,15 +1,15 @@
-"""Subprocess shim running the ``df.eval.metrics`` providers in research/venvs/metrics.
+"""Subprocess shim running the ``df.eval.metrics`` providers in research/venvs/shared.
 
 Usage:
-    research/venvs/metrics/bin/python tests/metrics_provider_shim.py available
-    research/venvs/metrics/bin/python tests/metrics_provider_shim.py dnsmos \
+    research/venvs/shared/bin/python tests/metrics_provider_shim.py available
+    research/venvs/shared/bin/python tests/metrics_provider_shim.py dnsmos \
         <clean.wav> <est.wav> <sr>
-    research/venvs/metrics/bin/python tests/metrics_provider_shim.py pesq \
+    research/venvs/shared/bin/python tests/metrics_provider_shim.py pesq \
         <clean.wav> <est.wav> <sr>
 
 Prints exactly one JSON object on stdout. Driven by tests/test_metric_providers.py
 so the main venv stays dependency-free (onnxruntime, torch and pesq live only
-in the isolated metrics venv created by research/setup_metrics.sh).
+in the isolated shared research venv created by research/setup_shared.sh).
 """
 
 from __future__ import annotations

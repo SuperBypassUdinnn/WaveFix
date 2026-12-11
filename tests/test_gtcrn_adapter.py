@@ -19,7 +19,7 @@ from df.adapters.subprocess import SubprocessAdapter
 REPO_ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = REPO_ROOT / "assets" / "noisy_snr0.wav"  # bundled bench fixture, 48 kHz mono
 
-GTCRN_VENV = REPO_ROOT / "research" / "venvs" / "gtcrn" / "bin" / "python"
+GTCRN_VENV = REPO_ROOT / "research" / "venvs" / "shared" / "bin" / "python"
 GTCRN_RUNNER = REPO_ROOT / "research" / "scripts" / "gtcrn_runner.py"
 GTCRN_WEIGHTS = Path("/home/superbypassudin/.cache/WaveFix/models/gtcrn/model_trained_on_dns3.tar")
 
@@ -74,8 +74,8 @@ def _spec(name: str, task: str, runner: Path, venv_python: Path, weights: str | 
 requires_gtcrn = pytest.mark.skipif(
     not GTCRN_VENV.is_file() or not GTCRN_RUNNER.is_file() or not GTCRN_WEIGHTS.is_file(),
     reason=(
-        "gtcrn enhance test needs research/venvs/gtcrn/bin/python "
-        "(run research/setup_gtcrn.sh) and the acquired weights; "
+        "gtcrn enhance test needs research/venvs/shared/bin/python "
+        "(run research/setup_shared.sh) and the acquired weights; "
         "tests never download packages or weights"
     ),
 )

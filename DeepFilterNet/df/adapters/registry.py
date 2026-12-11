@@ -47,7 +47,9 @@ class ModelSpec:
     venv_python: str | None = None
     criterion_class: str = ""
     evidence: str = ""
-    mode: str = "0"
+    # VoiceFixer restoration mode; empty means "do not pass --mode" so runners
+    # that have no such flag (gtcrn, demucs, roformer) are unaffected.
+    mode: str = ""
 
 
 def _spec_from_dict(data: dict) -> ModelSpec:
@@ -63,7 +65,7 @@ def _spec_from_dict(data: dict) -> ModelSpec:
         venv_python=data.get("venv_python"),
         criterion_class=data.get("criterion_class", ""),
         evidence=data.get("evidence", ""),
-        mode=str(data.get("mode", "0")),
+        mode=str(data["mode"]) if data.get("mode") is not None else "",
     )
 
 

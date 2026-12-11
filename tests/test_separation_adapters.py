@@ -18,14 +18,14 @@ from df.adapters.subprocess import SubprocessAdapter
 REPO_ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = REPO_ROOT / "assets" / "noisy_snr0.wav"  # bundled bench fixture, 48 kHz mono
 
-DEMUCS_VENV = REPO_ROOT / "research" / "venvs" / "demucs" / "bin" / "python"
+DEMUCS_VENV = REPO_ROOT / "research" / "venvs" / "shared" / "bin" / "python"
 DEMUCS_RUNNER = REPO_ROOT / "research" / "scripts" / "demucs_runner.py"
 # demucs fetches htdemucs into the HF cache on first run; tests require it cached.
 DEMUCS_WEIGHTS_CACHE = (
     Path.home() / ".cache" / "huggingface" / "hub" / "models--adefossez--HTDemucs"
 )
 
-ROFORMER_VENV = REPO_ROOT / "research" / "venvs" / "roformer" / "bin" / "python"
+ROFORMER_VENV = REPO_ROOT / "research" / "venvs" / "shared" / "bin" / "python"
 ROFORMER_RUNNER = REPO_ROOT / "research" / "scripts" / "roformer_runner.py"
 ROFORMER_CKPT = Path(
     "/home/superbypassudin/.clone/Github/fadhlur-alaudin86/"
@@ -83,8 +83,8 @@ def _spec(name: str, task: str, runner: Path, venv_python: Path, weights: str | 
 requires_demucs = pytest.mark.skipif(
     not DEMUCS_VENV.is_file() or not DEMUCS_RUNNER.is_file() or not DEMUCS_WEIGHTS_CACHE.is_dir(),
     reason=(
-        "demucs separation test needs research/venvs/demucs/bin/python "
-        "(run research/setup_demucs.sh) and cached htdemucs weights; "
+        "demucs separation test needs research/venvs/shared/bin/python "
+        "(run research/setup_shared.sh) and cached htdemucs weights; "
         "tests never download packages or weights"
     ),
 )
@@ -92,8 +92,8 @@ requires_demucs = pytest.mark.skipif(
 requires_roformer_sep = pytest.mark.skipif(
     not ROFORMER_VENV.is_file() or not ROFORMER_RUNNER.is_file() or not ROFORMER_CKPT.is_file(),
     reason=(
-        "roformer-sep separation test needs research/venvs/roformer/bin/python "
-        "(run research/setup_roformer.sh) and the BandSplit ckpt; "
+        "roformer-sep separation test needs research/venvs/shared/bin/python "
+        "(run research/setup_shared.sh) and the BandSplit ckpt; "
         "tests never download packages or weights"
     ),
 )

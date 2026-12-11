@@ -41,7 +41,7 @@ def _read_events(stdout: str) -> list:
 requires_voicefixer = pytest.mark.skipif(
     not VOICEFIXER_VENV_PY.is_file() or not VOICEFIXER_CKPT.is_file(),
     reason=(
-        "voicefixer e2e requires research/venvs/voicefixer/bin/python "
+        "voicefixer e2e requires research/venvs/shared/bin/python "
         "(run research/setup_voicefixer.sh) and the cached VoiceFixer weights "
         "at ~/.cache/voicefixer/analysis_module/checkpoints/vf.ckpt; "
         "tests never download packages or weights"

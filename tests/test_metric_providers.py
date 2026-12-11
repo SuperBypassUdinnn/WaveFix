@@ -1,12 +1,12 @@
 """End-to-end checks for the DNSMOS and PESQ metric providers.
 
 The providers' third-party dependencies (onnxruntime, torch, pesq) live in
-the isolated ``research/venvs/metrics`` venv, never in the main venv.
+the isolated ``research/venvs/shared`` venv, never in the main venv.
 
-* When ``research/venvs/metrics/bin/python`` is absent, every test here
+* When ``research/venvs/shared/bin/python`` is absent, every test here
   skips (unbootstrapped workstation / fully offline runs).
 * When present, the providers run through ``tests/metrics_provider_shim.py``
-  invoked with the metrics venv's python in a subprocess, so the main venv
+  invoked with the shared research venv's python in a subprocess, so the main venv
   stays dependency-free.
 
 These are marked ``slow`` (ONNX inference plus a one-time model download)
@@ -25,7 +25,7 @@ import numpy as np
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-METRICS_VENV_PY = REPO_ROOT / "research" / "venvs" / "metrics" / "bin" / "python"
+METRICS_VENV_PY = REPO_ROOT / "research" / "venvs" / "shared" / "bin" / "python"
 SHIM = REPO_ROOT / "tests" / "metrics_provider_shim.py"
 
 SEED = 20261208
@@ -35,7 +35,7 @@ SAMPLES_16K = 16_000 * DURATION_S
 
 pytestmark = pytest.mark.skipif(
     not METRICS_VENV_PY.exists(),
-    reason="research/venvs/metrics/bin/python missing (run research/setup_metrics.sh)",
+    reason="research/venvs/shared/bin/python missing (run research/setup_shared.sh)",
 )
 
 
@@ -124,5 +124,5 @@ def test_available_metrics_in_metrics_venv() -> None:
     result = _run_shim("available", None, None, None)
     available = set(result["available"])
     assert "si_sdr" in available
-    assert "dnsmos" in available  # onnxruntime is installed in the metrics venv
+    assert "dnsmos" in available  # onnxruntime is installed in the shared research venv
     assert available <= {"si_sdr", "dnsmos", "pesq"}

@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-ROFORMER_VENV_PY = REPO_ROOT / "research" / "venvs" / "roformer" / "bin" / "python"
+ROFORMER_VENV_PY = REPO_ROOT / "research" / "venvs" / "shared" / "bin" / "python"
 CKPT = Path(
     "/home/superbypassudin/.clone/Github/fadhlur-alaudin86/"
     "ultimatevocalremovergui/models/MDX_Net_Models/"
@@ -26,8 +26,8 @@ CKPT = Path(
 requires_roformer_venv = pytest.mark.skipif(
     not ROFORMER_VENV_PY.is_file(),
     reason=(
-        "roformer research venv not present at research/venvs/roformer/bin/python; "
-        "run research/setup_roformer.sh to create it (never downloads in tests)"
+        "shared research venv not present at research/venvs/shared/bin/python; "
+        "run research/setup_shared.sh to create it (never downloads in tests)"
     ),
 )
 
