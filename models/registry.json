@@ -97,5 +97,18 @@
     "mode": "0",
     "criterion_class": "offline",
     "evidence": "docs/reports/r12-position.json (video3 rows: DNSMOS 3.4796 voicefixer-alone)"
+  },
+  {
+    "name": "mossformer2-se-48k",
+    "task": "enhance",
+    "adapter": "subprocess",
+    "weights": "/home/superbypassudin/.cache/WaveFix/models/mossformer2-se-48k/last_best_checkpoint.pt",
+    "license": "Apache-2.0 (code: modelscope/ClearerVoice-Studio LICENSE; weights: alibabasglab/MossFormer2_SE_48K HF model card, apache-2.0)",
+    "version": "1.0.0",
+    "isolation": "subprocess",
+    "runner": "research/scripts/clearvoice_runner.py",
+    "venv_python": "research/venvs/shared/bin/python",
+    "criterion_class": "offline",
+    "evidence": ""
   }
 ]

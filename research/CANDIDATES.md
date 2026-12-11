@@ -10,6 +10,7 @@ baseline. Status values: `done`, `to download`, `to acquire`, `stretch`, `wave 2
 | melband-denoise | enhancement | local ckpt | done | Local checkpoint, enhance via subprocess adapter on vendored roformer code |
 | bs-roformer-denoise (FNF2) | enhancement | https://huggingface.co/MrDense267/BS_Roformer_FNF2/resolve/main/model.ckpt | benchmarked-rejected | FNF2 voice-extraction checkpoint (CC-BY-SA-4.0): reference-only, wrong task semantics for enhance, no runnable adapter -- rejected at C-9 adoption |
 | gtcrn | enhancement | https://github.com/Xiaobin-Rong/gtcrn/raw/main/checkpoints/model_trained_on_dns3.tar | acquired | Acquired 2026-12-08; MIT; weights at ~/.cache/WaveFix/models/gtcrn/ |
+| mossformer2-se-48k | enhance | https://huggingface.co/alibabasglab/MossFormer2_SE_48K | to download | ClearVoice-Studio (Alibaba SG Lab), Apache-2.0 code + weights; native 48 kHz speech enhancement; runner research/scripts/clearvoice_runner.py, registry entry mossformer2-se-48k (subprocess). Onboarded under track C R1.3-b. |
 | fullsubnet | enhancement | stretch | stretch, wave 2 | FullSubNet, wave 2 stretch goal |
 | dccrn | enhancement | stretch | stretch, wave 2 | DCCRN, wave 2 stretch goal |
 | mossformer2 | enhancement | stretch | stretch, wave 2 | MossFormer2, wave 2 stretch goal |
