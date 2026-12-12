@@ -37,7 +37,8 @@ uv pip install --python "$VENV/bin/python" \
     beartype \
     einops \
     rotary-embedding-torch \
-    loguru
+    loguru \
+    faster-whisper
 
 # pip resolves torchaudio's strict torch pin away from 2.14, so install the
 # wheel without deps after the main resolve (uv keeps torch 2.14 intact).
