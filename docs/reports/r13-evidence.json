@@ -95,7 +95,7 @@
     "speaker_reference_note": "DIFFERENT voice than the lecturer; disclosed. No clean ~5 s lecturer segment was usable from video3's own audio.",
     "mix": "replaced samples 118.24–119.02 s with 1.92 s respeak audio (resampled to 48 kHz), 10 ms linear crossfades at both junctions",
     "output_duration_s": 225.24,
-    "duration_delta_s": +1.14,
+    "duration_delta_s": 1.14,
     "note": "insert is in a different voice than surrounding lecturer audio; audible as a replacement — word recovery demonstrated, not invisible editing"
   },
   "verdict": "no auto-adoption; human listening on video3's muffled segments is the acceptance gate; DNSMOS advisory only",
