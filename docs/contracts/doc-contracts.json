@@ -12,7 +12,9 @@
         "pyDF/**",
         "pyDF-data/**",
         "ladspa/**",
-        "demo/**"
+        "demo/**",
+        "research/**",
+        "third_party/**"
       ],
       "docPaths": [
         "docs/ARCHITECTURE.md",

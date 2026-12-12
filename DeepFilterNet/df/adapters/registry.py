@@ -43,6 +43,13 @@ class ModelSpec:
     license: str
     version: str
     isolation: str
+    runner: str | None = None
+    venv_python: str | None = None
+    criterion_class: str = ""
+    evidence: str = ""
+    # VoiceFixer restoration mode; empty means "do not pass --mode" so runners
+    # that have no such flag (gtcrn, demucs, roformer) are unaffected.
+    mode: str = ""
 
 
 def _spec_from_dict(data: dict) -> ModelSpec:
@@ -54,6 +61,11 @@ def _spec_from_dict(data: dict) -> ModelSpec:
         license=data["license"],
         version=data["version"],
         isolation=data["isolation"],
+        runner=data.get("runner"),
+        venv_python=data.get("venv_python"),
+        criterion_class=data.get("criterion_class", ""),
+        evidence=data.get("evidence", ""),
+        mode=str(data["mode"]) if data.get("mode") is not None else "",
     )
 
 
@@ -116,6 +128,8 @@ def resolve_model(name_or_path: str) -> ModelSpec:
             license="",
             version="",
             isolation="in_process",
+            runner=None,
+            venv_python=None,
         )
 
     raise RegistryError(f"Unknown model {name_or_path!r}. Available models: {names}")
@@ -128,7 +142,9 @@ def ensure_weights(spec: ModelSpec) -> str:
     (config.ini or checkpoints/), else a one-time shutil.copytree from the
     legacy DeepFilterNet cache (<legacy>/<name>), else maybe_download_model.
     """
-    if spec.weights and os.path.isdir(spec.weights):
+    if spec.weights and os.path.exists(spec.weights):
+        # weights may be a single checkpoint file (e.g. a roformer ckpt) or a
+        # model directory; either is acceptable as the resolved weights location.
         return spec.weights
 
     weights_dir = os.path.join(get_cache_dir(), spec.name)

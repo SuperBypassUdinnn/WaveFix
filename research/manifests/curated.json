@@ -1,0 +1,78 @@
+[
+  {
+    "name": "curated-enhance-001",
+    "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/curated/noisy/001.wav",
+    "clean": "/home/superbypassudin/.cache/WaveFix/datasets/curated/clean/001.wav"
+  },
+  {
+    "name": "curated-enhance-002",
+    "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/curated/noisy/002.wav",
+    "clean": "/home/superbypassudin/.cache/WaveFix/datasets/curated/clean/002.wav"
+  },
+  {
+    "name": "curated-enhance-003",
+    "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/curated/noisy/003.wav",
+    "clean": "/home/superbypassudin/.cache/WaveFix/datasets/curated/clean/003.wav"
+  },
+  {
+    "name": "curated-enhance-004",
+    "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/curated/noisy/004.wav",
+    "clean": "/home/superbypassudin/.cache/WaveFix/datasets/curated/clean/004.wav"
+  },
+  {
+    "name": "curated-enhance-005",
+    "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/curated/noisy/005.wav",
+    "clean": "/home/superbypassudin/.cache/WaveFix/datasets/curated/clean/005.wav"
+  },
+  {
+    "name": "curated-enhance-006",
+    "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/curated/noisy/006.wav",
+    "clean": "/home/superbypassudin/.cache/WaveFix/datasets/curated/clean/006.wav"
+  },
+  {
+    "name": "curated-enhance-007",
+    "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/curated/noisy/007.wav",
+    "clean": "/home/superbypassudin/.cache/WaveFix/datasets/curated/clean/007.wav"
+  },
+  {
+    "name": "curated-enhance-008",
+    "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/curated/noisy/008.wav",
+    "clean": "/home/superbypassudin/.cache/WaveFix/datasets/curated/clean/008.wav"
+  },
+  {
+    "name": "curated-enhance-009",
+    "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/curated/noisy/009.wav",
+    "clean": "/home/superbypassudin/.cache/WaveFix/datasets/curated/clean/009.wav"
+  },
+  {
+    "name": "curated-enhance-010",
+    "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/curated/noisy/010.wav",
+    "clean": "/home/superbypassudin/.cache/WaveFix/datasets/curated/clean/010.wav"
+  },
+  {
+    "name": "curated-enhance-011",
+    "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/curated/noisy/011.wav",
+    "clean": "/home/superbypassudin/.cache/WaveFix/datasets/curated/clean/011.wav"
+  },
+  {
+    "name": "curated-enhance-012",
+    "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/curated/noisy/012.wav",
+    "clean": "/home/superbypassudin/.cache/WaveFix/datasets/curated/clean/012.wav"
+  },
+  {
+    "name": "curated-sep-001",
+    "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/curated/sep-001_mix.wav",
+    "stems": {
+      "vocals": "/home/superbypassudin/.cache/WaveFix/datasets/curated/sep-001_vocals.wav",
+      "instrumental": "/home/superbypassudin/.cache/WaveFix/datasets/curated/sep-001_instrumental.wav"
+    }
+  },
+  {
+    "name": "curated-sep-002",
+    "noisy": "/home/superbypassudin/.cache/WaveFix/datasets/curated/sep-002_mix.wav",
+    "stems": {
+      "vocals": "/home/superbypassudin/.cache/WaveFix/datasets/curated/sep-002_vocals.wav",
+      "instrumental": "/home/superbypassudin/.cache/WaveFix/datasets/curated/sep-002_instrumental.wav"
+    }
+  }
+]

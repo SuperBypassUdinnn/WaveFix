@@ -14,7 +14,12 @@ known_first_party = ["df", "libdf", "libdfdata"]
 # mass modernization diff; expand deliberately as files are touched.
 [tool.ruff]
 line-length = 100
-extend-exclude = [".worktrees"]
+extend-exclude = [".worktrees", "third_party"]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F"]
+
+[tool.pytest.ini_options]
+markers = [
+    "slow: tests requiring the research metrics venv (onnxruntime/pesq via subprocess shim); deselected by the fast gate (-m not slow)",
+]

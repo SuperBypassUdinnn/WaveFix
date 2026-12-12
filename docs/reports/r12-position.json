@@ -1,0 +1,651 @@
+{
+  "schema": "wavefix.r2.v1",
+  "generated_at": "2026-12-08T13:34:42Z",
+  "runs": [
+    {
+      "manifest": "/home/superbypassudin/.clone/Github/SuperBypassUdinnn/WaveFix/research/manifests/general-noise.json",
+      "manifest_sha256": "d69c5644c0eb1605f439410bdfaaee7d5355478992ed7214fe442bacc3833331",
+      "device_requested": "cpu",
+      "results": [
+        {
+          "chain": "voicefixer",
+          "fixture": "general-noise_noise_freesound_2530_snr0",
+          "si_sdr_db": -24.4641,
+          "dnsmos_ovrl": 3.4269,
+          "rtf": 1.0221,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "voicefixer",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "voicefixer",
+          "fixture": "general-noise_noise_freesound_2530_snr5",
+          "si_sdr_db": -21.1566,
+          "dnsmos_ovrl": 3.3935,
+          "rtf": 1.9511,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "voicefixer",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "voicefixer",
+          "fixture": "general-noise_noise_freesound_2530_snr10",
+          "si_sdr_db": -15.8223,
+          "dnsmos_ovrl": 3.2669,
+          "rtf": 3.0168,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "voicefixer",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "voicefixer",
+          "fixture": "general-noise_noise_freesound_573577_snr0",
+          "si_sdr_db": -27.715,
+          "dnsmos_ovrl": 3.3022,
+          "rtf": 3.5045,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "voicefixer",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "voicefixer",
+          "fixture": "general-noise_noise_freesound_573577_snr5",
+          "si_sdr_db": -31.7468,
+          "dnsmos_ovrl": 3.3767,
+          "rtf": 5.3418,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "voicefixer",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "voicefixer",
+          "fixture": "general-noise_noise_freesound_573577_snr10",
+          "si_sdr_db": -27.7636,
+          "dnsmos_ovrl": 3.3296,
+          "rtf": 6.5964,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "voicefixer",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet2 -> voicefixer",
+          "fixture": "general-noise_noise_freesound_2530_snr0",
+          "si_sdr_db": -16.9558,
+          "dnsmos_ovrl": 2.7784,
+          "rtf": 0.9981,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet2",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            },
+            {
+              "model": "voicefixer",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet2 -> voicefixer",
+          "fixture": "general-noise_noise_freesound_2530_snr5",
+          "si_sdr_db": -24.6778,
+          "dnsmos_ovrl": 3.3391,
+          "rtf": 2.1772,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet2",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            },
+            {
+              "model": "voicefixer",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet2 -> voicefixer",
+          "fixture": "general-noise_noise_freesound_2530_snr10",
+          "si_sdr_db": -18.9841,
+          "dnsmos_ovrl": 3.1883,
+          "rtf": 3.2709,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet2",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            },
+            {
+              "model": "voicefixer",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet2 -> voicefixer",
+          "fixture": "general-noise_noise_freesound_573577_snr0",
+          "si_sdr_db": -38.706,
+          "dnsmos_ovrl": 3.3897,
+          "rtf": 3.7821,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet2",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            },
+            {
+              "model": "voicefixer",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet2 -> voicefixer",
+          "fixture": "general-noise_noise_freesound_573577_snr5",
+          "si_sdr_db": -25.6309,
+          "dnsmos_ovrl": 3.2747,
+          "rtf": 4.6937,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet2",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            },
+            {
+              "model": "voicefixer",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet2 -> voicefixer",
+          "fixture": "general-noise_noise_freesound_573577_snr10",
+          "si_sdr_db": -16.2918,
+          "dnsmos_ovrl": 3.4247,
+          "rtf": 5.5257,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet2",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            },
+            {
+              "model": "voicefixer",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3 -> voicefixer",
+          "fixture": "general-noise_noise_freesound_2530_snr0",
+          "si_sdr_db": -18.7585,
+          "dnsmos_ovrl": 2.9548,
+          "rtf": 1.068,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            },
+            {
+              "model": "voicefixer",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3 -> voicefixer",
+          "fixture": "general-noise_noise_freesound_2530_snr5",
+          "si_sdr_db": -16.7971,
+          "dnsmos_ovrl": 3.2125,
+          "rtf": 2.1297,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            },
+            {
+              "model": "voicefixer",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3 -> voicefixer",
+          "fixture": "general-noise_noise_freesound_2530_snr10",
+          "si_sdr_db": -36.9957,
+          "dnsmos_ovrl": 3.4235,
+          "rtf": 3.1115,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            },
+            {
+              "model": "voicefixer",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3 -> voicefixer",
+          "fixture": "general-noise_noise_freesound_573577_snr0",
+          "si_sdr_db": -24.2531,
+          "dnsmos_ovrl": 3.2291,
+          "rtf": 3.7978,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            },
+            {
+              "model": "voicefixer",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3 -> voicefixer",
+          "fixture": "general-noise_noise_freesound_573577_snr5",
+          "si_sdr_db": -19.9459,
+          "dnsmos_ovrl": 3.0189,
+          "rtf": 4.718,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            },
+            {
+              "model": "voicefixer",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3 -> voicefixer",
+          "fixture": "general-noise_noise_freesound_573577_snr10",
+          "si_sdr_db": -26.4729,
+          "dnsmos_ovrl": 3.3203,
+          "rtf": 5.0806,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            },
+            {
+              "model": "voicefixer",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet2",
+          "fixture": "general-noise_noise_freesound_2530_snr0",
+          "si_sdr_db": 14.1458,
+          "dnsmos_ovrl": 3.3802,
+          "rtf": 0.019,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet2",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet2",
+          "fixture": "general-noise_noise_freesound_2530_snr5",
+          "si_sdr_db": 17.4375,
+          "dnsmos_ovrl": 3.4456,
+          "rtf": 0.0264,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet2",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet2",
+          "fixture": "general-noise_noise_freesound_2530_snr10",
+          "si_sdr_db": 20.5667,
+          "dnsmos_ovrl": 3.5738,
+          "rtf": 0.0281,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet2",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet2",
+          "fixture": "general-noise_noise_freesound_573577_snr0",
+          "si_sdr_db": 16.0399,
+          "dnsmos_ovrl": 3.7023,
+          "rtf": 0.0313,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet2",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet2",
+          "fixture": "general-noise_noise_freesound_573577_snr5",
+          "si_sdr_db": 13.7526,
+          "dnsmos_ovrl": 3.7739,
+          "rtf": 0.0222,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet2",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet2",
+          "fixture": "general-noise_noise_freesound_573577_snr10",
+          "si_sdr_db": 13.0523,
+          "dnsmos_ovrl": 3.8004,
+          "rtf": 0.0201,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet2",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "general-noise_noise_freesound_2530_snr0",
+          "si_sdr_db": 13.7165,
+          "dnsmos_ovrl": 3.3307,
+          "rtf": 0.0198,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "general-noise_noise_freesound_2530_snr5",
+          "si_sdr_db": 17.2974,
+          "dnsmos_ovrl": 3.5342,
+          "rtf": 0.0245,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "general-noise_noise_freesound_2530_snr10",
+          "si_sdr_db": 20.7887,
+          "dnsmos_ovrl": 3.5348,
+          "rtf": 0.0204,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "general-noise_noise_freesound_573577_snr0",
+          "si_sdr_db": 9.5392,
+          "dnsmos_ovrl": 3.7099,
+          "rtf": 0.0194,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "general-noise_noise_freesound_573577_snr5",
+          "si_sdr_db": 11.661,
+          "dnsmos_ovrl": 3.685,
+          "rtf": 0.0206,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "general-noise_noise_freesound_573577_snr10",
+          "si_sdr_db": 14.3167,
+          "dnsmos_ovrl": 3.7319,
+          "rtf": 0.0234,
+          "duration_s": 10.5956,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "manifest": "/home/superbypassudin/.clone/Github/SuperBypassUdinnn/WaveFix/research/manifests/video3.json",
+      "manifest_sha256": "11b17208260a08deda09ea9d08237eaa0c6da72017cf3171414d3355b88bca1f",
+      "device_requested": "cpu",
+      "results": [
+        {
+          "chain": "voicefixer",
+          "fixture": "video3",
+          "si_sdr_db": null,
+          "dnsmos_ovrl": 3.4796,
+          "rtf": 2.2552,
+          "duration_s": 224.0958,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "voicefixer",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet2 -> voicefixer",
+          "fixture": "video3",
+          "si_sdr_db": null,
+          "dnsmos_ovrl": 3.2806,
+          "rtf": 2.4078,
+          "duration_s": 224.0958,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet2",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            },
+            {
+              "model": "voicefixer",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3 -> voicefixer",
+          "fixture": "video3",
+          "si_sdr_db": null,
+          "dnsmos_ovrl": 3.2748,
+          "rtf": 2.4718,
+          "duration_s": 224.0958,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            },
+            {
+              "model": "voicefixer",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet2",
+          "fixture": "video3",
+          "si_sdr_db": null,
+          "dnsmos_ovrl": 3.3022,
+          "rtf": 0.0222,
+          "duration_s": 224.0958,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet2",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        },
+        {
+          "chain": "DeepFilterNet3",
+          "fixture": "video3",
+          "si_sdr_db": null,
+          "dnsmos_ovrl": 3.2326,
+          "rtf": 0.0201,
+          "duration_s": 224.0958,
+          "device_effective": "cpu",
+          "stages": [
+            {
+              "model": "DeepFilterNet3",
+              "device_effective": "cpu",
+              "sample_rate": 48000
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "host": "UdinCachyOS"
+}

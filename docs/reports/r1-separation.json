@@ -1,0 +1,593 @@
+{
+  "schema": "wavefix.r1.v1",
+  "generated_at": "2026-12-07T21:31:06Z",
+  "runs": [
+    {
+      "schema": "wavefix.r1.v1",
+      "generated_at": "2026-12-07T21:23:01Z",
+      "device_requested": "cpu",
+      "manifest": "/home/superbypassudin/.clone/Github/SuperBypassUdinnn/WaveFix/research/manifests/bundled.json",
+      "manifest_sha256": "56dc999034bf8c432f9ab16bbe3bdbe8c4c60c83fb7f67243fcfa77000e4d8ba",
+      "results": [
+        {
+          "model": "demucs",
+          "task": "separate",
+          "fixture": "bundled",
+          "si_sdr_db": null,
+          "rtf": 0.6064,
+          "duration_s": 10.5956,
+          "device_effective": "cpu"
+        },
+        {
+          "model": "roformer-sep",
+          "task": "separate",
+          "fixture": "bundled",
+          "si_sdr_db": null,
+          "rtf": 5.9515,
+          "duration_s": 10.5956,
+          "device_effective": "cpu"
+        }
+      ],
+      "host": "UdinCachyOS"
+    },
+    {
+      "schema": "wavefix.r1.v1",
+      "generated_at": "2026-12-07T21:31:06Z",
+      "device_requested": "cpu",
+      "manifest": "/home/superbypassudin/.clone/Github/SuperBypassUdinnn/WaveFix/research/manifests/curated.json",
+      "manifest_sha256": "be8be3a1e4785cd29ead90a3c33309a026886ef733a1f89d560e07b7768b64d7",
+      "results": [
+        {
+          "model": "demucs",
+          "task": "separate",
+          "fixture": "curated-enhance-001",
+          "si_sdr_db": null,
+          "rtf": 0.7926,
+          "duration_s": 5.0,
+          "device_effective": "cpu"
+        },
+        {
+          "model": "demucs",
+          "task": "separate",
+          "fixture": "curated-enhance-002",
+          "si_sdr_db": null,
+          "rtf": 0.4728,
+          "duration_s": 5.0,
+          "device_effective": "cpu"
+        },
+        {
+          "model": "demucs",
+          "task": "separate",
+          "fixture": "curated-enhance-003",
+          "si_sdr_db": null,
+          "rtf": 0.475,
+          "duration_s": 5.0,
+          "device_effective": "cpu"
+        },
+        {
+          "model": "demucs",
+          "task": "separate",
+          "fixture": "curated-enhance-004",
+          "si_sdr_db": null,
+          "rtf": 0.9465,
+          "duration_s": 5.0,
+          "device_effective": "cpu"
+        },
+        {
+          "model": "demucs",
+          "task": "separate",
+          "fixture": "curated-enhance-005",
+          "si_sdr_db": null,
+          "rtf": 0.4766,
+          "duration_s": 5.0,
+          "device_effective": "cpu"
+        },
+        {
+          "model": "demucs",
+          "task": "separate",
+          "fixture": "curated-enhance-006",
+          "si_sdr_db": null,
+          "rtf": 0.4661,
+          "duration_s": 5.0,
+          "device_effective": "cpu"
+        },
+        {
+          "model": "demucs",
+          "task": "separate",
+          "fixture": "curated-enhance-007",
+          "si_sdr_db": null,
+          "rtf": 0.4546,
+          "duration_s": 5.0,
+          "device_effective": "cpu"
+        },
+        {
+          "model": "demucs",
+          "task": "separate",
+          "fixture": "curated-enhance-008",
+          "si_sdr_db": null,
+          "rtf": 0.4665,
+          "duration_s": 5.0,
+          "device_effective": "cpu"
+        },
+        {
+          "model": "demucs",
+          "task": "separate",
+          "fixture": "curated-enhance-009",
+          "si_sdr_db": null,
+          "rtf": 0.4636,
+          "duration_s": 5.0,
+          "device_effective": "cpu"
+        },
+        {
+          "model": "demucs",
+          "task": "separate",
+          "fixture": "curated-enhance-010",
+          "si_sdr_db": null,
+          "rtf": 0.467,
+          "duration_s": 5.0,
+          "device_effective": "cpu"
+        },
+        {
+          "model": "demucs",
+          "task": "separate",
+          "fixture": "curated-enhance-011",
+          "si_sdr_db": null,
+          "rtf": 0.9281,
+          "duration_s": 5.0,
+          "device_effective": "cpu"
+        },
+        {
+          "model": "demucs",
+          "task": "separate",
+          "fixture": "curated-enhance-012",
+          "si_sdr_db": null,
+          "rtf": 0.9218,
+          "duration_s": 5.0,
+          "device_effective": "cpu"
+        },
+        {
+          "model": "demucs",
+          "task": "separate",
+          "fixture": "curated-sep-001",
+          "si_sdr_db": {
+            "vocals": 12.0982,
+            "instrumental": 7.7234
+          },
+          "rtf": 0.463,
+          "duration_s": 5.0,
+          "device_effective": "cpu"
+        },
+        {
+          "model": "demucs",
+          "task": "separate",
+          "fixture": "curated-sep-002",
+          "si_sdr_db": {
+            "vocals": 2.0381,
+            "instrumental": 4.6048
+          },
+          "rtf": 0.4774,
+          "duration_s": 5.0,
+          "device_effective": "cpu"
+        },
+        {
+          "model": "roformer-sep",
+          "task": "separate",
+          "fixture": "curated-enhance-001",
+          "si_sdr_db": null,
+          "rtf": 6.1799,
+          "duration_s": 5.0,
+          "device_effective": "cpu"
+        },
+        {
+          "model": "roformer-sep",
+          "task": "separate",
+          "fixture": "curated-enhance-002",
+          "si_sdr_db": null,
+          "rtf": 6.2355,
+          "duration_s": 5.0,
+          "device_effective": "cpu"
+        },
+        {
+          "model": "roformer-sep",
+          "task": "separate",
+          "fixture": "curated-enhance-003",
+          "si_sdr_db": null,
+          "rtf": 6.2448,
+          "duration_s": 5.0,
+          "device_effective": "cpu"
+        },
+        {
+          "model": "roformer-sep",
+          "task": "separate",
+          "fixture": "curated-enhance-004",
+          "si_sdr_db": null,
+          "rtf": 6.252,
+          "duration_s": 5.0,
+          "device_effective": "cpu"
+        },
+        {
+          "model": "roformer-sep",
+          "task": "separate",
+          "fixture": "curated-enhance-005",
+          "si_sdr_db": null,
+          "rtf": 6.256,
+          "duration_s": 5.0,
+          "device_effective": "cpu"
+        },
+        {
+          "model": "roformer-sep",
+          "task": "separate",
+          "fixture": "curated-enhance-006",
+          "si_sdr_db": null,
+          "rtf": 6.2098,
+          "duration_s": 5.0,
+          "device_effective": "cpu"
+        },
+        {
+          "model": "roformer-sep",
+          "task": "separate",
+          "fixture": "curated-enhance-007",
+          "si_sdr_db": null,
+          "rtf": 6.4011,
+          "duration_s": 5.0,
+          "device_effective": "cpu"
+        },
+        {
+          "model": "roformer-sep",
+          "task": "separate",
+          "fixture": "curated-enhance-008",
+          "si_sdr_db": null,
+          "rtf": 6.323,
+          "duration_s": 5.0,
+          "device_effective": "cpu"
+        },
+        {
+          "model": "roformer-sep",
+          "task": "separate",
+          "fixture": "curated-enhance-009",
+          "si_sdr_db": null,
+          "rtf": 6.2123,
+          "duration_s": 5.0,
+          "device_effective": "cpu"
+        },
+        {
+          "model": "roformer-sep",
+          "task": "separate",
+          "fixture": "curated-enhance-010",
+          "si_sdr_db": null,
+          "rtf": 6.2507,
+          "duration_s": 5.0,
+          "device_effective": "cpu"
+        },
+        {
+          "model": "roformer-sep",
+          "task": "separate",
+          "fixture": "curated-enhance-011",
+          "si_sdr_db": null,
+          "rtf": 6.2537,
+          "duration_s": 5.0,
+          "device_effective": "cpu"
+        },
+        {
+          "model": "roformer-sep",
+          "task": "separate",
+          "fixture": "curated-enhance-012",
+          "si_sdr_db": null,
+          "rtf": 6.2461,
+          "duration_s": 5.0,
+          "device_effective": "cpu"
+        },
+        {
+          "model": "roformer-sep",
+          "task": "separate",
+          "fixture": "curated-sep-001",
+          "si_sdr_db": {
+            "vocals": 15.9025,
+            "instrumental": 11.3871
+          },
+          "rtf": 6.331,
+          "duration_s": 5.0,
+          "device_effective": "cpu"
+        },
+        {
+          "model": "roformer-sep",
+          "task": "separate",
+          "fixture": "curated-sep-002",
+          "si_sdr_db": {
+            "vocals": 20.2833,
+            "instrumental": 22.8714
+          },
+          "rtf": 6.2473,
+          "duration_s": 5.0,
+          "device_effective": "cpu"
+        }
+      ],
+      "host": "UdinCachyOS"
+    }
+  ],
+  "results": [
+    {
+      "model": "demucs",
+      "task": "separate",
+      "fixture": "bundled",
+      "si_sdr_db": null,
+      "rtf": 0.6064,
+      "duration_s": 10.5956,
+      "device_effective": "cpu"
+    },
+    {
+      "model": "roformer-sep",
+      "task": "separate",
+      "fixture": "bundled",
+      "si_sdr_db": null,
+      "rtf": 5.9515,
+      "duration_s": 10.5956,
+      "device_effective": "cpu"
+    },
+    {
+      "model": "demucs",
+      "task": "separate",
+      "fixture": "curated-enhance-001",
+      "si_sdr_db": null,
+      "rtf": 0.7926,
+      "duration_s": 5.0,
+      "device_effective": "cpu"
+    },
+    {
+      "model": "demucs",
+      "task": "separate",
+      "fixture": "curated-enhance-002",
+      "si_sdr_db": null,
+      "rtf": 0.4728,
+      "duration_s": 5.0,
+      "device_effective": "cpu"
+    },
+    {
+      "model": "demucs",
+      "task": "separate",
+      "fixture": "curated-enhance-003",
+      "si_sdr_db": null,
+      "rtf": 0.475,
+      "duration_s": 5.0,
+      "device_effective": "cpu"
+    },
+    {
+      "model": "demucs",
+      "task": "separate",
+      "fixture": "curated-enhance-004",
+      "si_sdr_db": null,
+      "rtf": 0.9465,
+      "duration_s": 5.0,
+      "device_effective": "cpu"
+    },
+    {
+      "model": "demucs",
+      "task": "separate",
+      "fixture": "curated-enhance-005",
+      "si_sdr_db": null,
+      "rtf": 0.4766,
+      "duration_s": 5.0,
+      "device_effective": "cpu"
+    },
+    {
+      "model": "demucs",
+      "task": "separate",
+      "fixture": "curated-enhance-006",
+      "si_sdr_db": null,
+      "rtf": 0.4661,
+      "duration_s": 5.0,
+      "device_effective": "cpu"
+    },
+    {
+      "model": "demucs",
+      "task": "separate",
+      "fixture": "curated-enhance-007",
+      "si_sdr_db": null,
+      "rtf": 0.4546,
+      "duration_s": 5.0,
+      "device_effective": "cpu"
+    },
+    {
+      "model": "demucs",
+      "task": "separate",
+      "fixture": "curated-enhance-008",
+      "si_sdr_db": null,
+      "rtf": 0.4665,
+      "duration_s": 5.0,
+      "device_effective": "cpu"
+    },
+    {
+      "model": "demucs",
+      "task": "separate",
+      "fixture": "curated-enhance-009",
+      "si_sdr_db": null,
+      "rtf": 0.4636,
+      "duration_s": 5.0,
+      "device_effective": "cpu"
+    },
+    {
+      "model": "demucs",
+      "task": "separate",
+      "fixture": "curated-enhance-010",
+      "si_sdr_db": null,
+      "rtf": 0.467,
+      "duration_s": 5.0,
+      "device_effective": "cpu"
+    },
+    {
+      "model": "demucs",
+      "task": "separate",
+      "fixture": "curated-enhance-011",
+      "si_sdr_db": null,
+      "rtf": 0.9281,
+      "duration_s": 5.0,
+      "device_effective": "cpu"
+    },
+    {
+      "model": "demucs",
+      "task": "separate",
+      "fixture": "curated-enhance-012",
+      "si_sdr_db": null,
+      "rtf": 0.9218,
+      "duration_s": 5.0,
+      "device_effective": "cpu"
+    },
+    {
+      "model": "demucs",
+      "task": "separate",
+      "fixture": "curated-sep-001",
+      "si_sdr_db": {
+        "vocals": 12.0982,
+        "instrumental": 7.7234
+      },
+      "rtf": 0.463,
+      "duration_s": 5.0,
+      "device_effective": "cpu"
+    },
+    {
+      "model": "demucs",
+      "task": "separate",
+      "fixture": "curated-sep-002",
+      "si_sdr_db": {
+        "vocals": 2.0381,
+        "instrumental": 4.6048
+      },
+      "rtf": 0.4774,
+      "duration_s": 5.0,
+      "device_effective": "cpu"
+    },
+    {
+      "model": "roformer-sep",
+      "task": "separate",
+      "fixture": "curated-enhance-001",
+      "si_sdr_db": null,
+      "rtf": 6.1799,
+      "duration_s": 5.0,
+      "device_effective": "cpu"
+    },
+    {
+      "model": "roformer-sep",
+      "task": "separate",
+      "fixture": "curated-enhance-002",
+      "si_sdr_db": null,
+      "rtf": 6.2355,
+      "duration_s": 5.0,
+      "device_effective": "cpu"
+    },
+    {
+      "model": "roformer-sep",
+      "task": "separate",
+      "fixture": "curated-enhance-003",
+      "si_sdr_db": null,
+      "rtf": 6.2448,
+      "duration_s": 5.0,
+      "device_effective": "cpu"
+    },
+    {
+      "model": "roformer-sep",
+      "task": "separate",
+      "fixture": "curated-enhance-004",
+      "si_sdr_db": null,
+      "rtf": 6.252,
+      "duration_s": 5.0,
+      "device_effective": "cpu"
+    },
+    {
+      "model": "roformer-sep",
+      "task": "separate",
+      "fixture": "curated-enhance-005",
+      "si_sdr_db": null,
+      "rtf": 6.256,
+      "duration_s": 5.0,
+      "device_effective": "cpu"
+    },
+    {
+      "model": "roformer-sep",
+      "task": "separate",
+      "fixture": "curated-enhance-006",
+      "si_sdr_db": null,
+      "rtf": 6.2098,
+      "duration_s": 5.0,
+      "device_effective": "cpu"
+    },
+    {
+      "model": "roformer-sep",
+      "task": "separate",
+      "fixture": "curated-enhance-007",
+      "si_sdr_db": null,
+      "rtf": 6.4011,
+      "duration_s": 5.0,
+      "device_effective": "cpu"
+    },
+    {
+      "model": "roformer-sep",
+      "task": "separate",
+      "fixture": "curated-enhance-008",
+      "si_sdr_db": null,
+      "rtf": 6.323,
+      "duration_s": 5.0,
+      "device_effective": "cpu"
+    },
+    {
+      "model": "roformer-sep",
+      "task": "separate",
+      "fixture": "curated-enhance-009",
+      "si_sdr_db": null,
+      "rtf": 6.2123,
+      "duration_s": 5.0,
+      "device_effective": "cpu"
+    },
+    {
+      "model": "roformer-sep",
+      "task": "separate",
+      "fixture": "curated-enhance-010",
+      "si_sdr_db": null,
+      "rtf": 6.2507,
+      "duration_s": 5.0,
+      "device_effective": "cpu"
+    },
+    {
+      "model": "roformer-sep",
+      "task": "separate",
+      "fixture": "curated-enhance-011",
+      "si_sdr_db": null,
+      "rtf": 6.2537,
+      "duration_s": 5.0,
+      "device_effective": "cpu"
+    },
+    {
+      "model": "roformer-sep",
+      "task": "separate",
+      "fixture": "curated-enhance-012",
+      "si_sdr_db": null,
+      "rtf": 6.2461,
+      "duration_s": 5.0,
+      "device_effective": "cpu"
+    },
+    {
+      "model": "roformer-sep",
+      "task": "separate",
+      "fixture": "curated-sep-001",
+      "si_sdr_db": {
+        "vocals": 15.9025,
+        "instrumental": 11.3871
+      },
+      "rtf": 6.331,
+      "duration_s": 5.0,
+      "device_effective": "cpu"
+    },
+    {
+      "model": "roformer-sep",
+      "task": "separate",
+      "fixture": "curated-sep-002",
+      "si_sdr_db": {
+        "vocals": 20.2833,
+        "instrumental": 22.8714
+      },
+      "rtf": 6.2473,
+      "duration_s": 5.0,
+      "device_effective": "cpu"
+    }
+  ],
+  "host": "UdinCachyOS"
+}

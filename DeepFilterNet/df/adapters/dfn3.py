@@ -2,9 +2,12 @@
 #   DeepFilterNet3 checkpoint through df.enhance.init_df and exposes the
 #   enhancement pipeline through the Task 5 ModelAdapter protocol
 #   (load / process_chunk / close).
-# Data & Logic Flow: load(device) runs init_df(log_level="ERROR") to obtain the
-#   model and DF state, pins sample_rate from df_state.sr(), and moves the model
-#   to the requested torch device; process_chunk(chunk) converts a float32
+# Data & Logic Flow: load(device) runs init_df(model_base_dir=self.weights_dir)
+#   when the spec's weights resolve to a model directory (e.g. DeepFilterNet2,
+#   whose own config.ini/checkpoints drive ModelParams through init_df); when
+#   weights_dir is None the bundled-default DeepFilterNet3 is loaded. It then
+#   pins sample_rate from df_state.sr(), and moves the model to the requested
+#   torch device; process_chunk(chunk) converts a float32
 #   [C, T] numpy chunk to a tensor, enhances it with df.enhance.enhance(..., pad=True),
 #   computing strictly on the device pinned at load() (the model is never
 #   re-targeted at get_device(), so an explicit load("cpu") is honored even
@@ -40,10 +43,16 @@ class DFN3Adapter(ModelAdapter):
     )
 
     def __init__(
-        self, post_filter: bool = False, atten_lim_db: Optional[float] = None
+        self,
+        post_filter: bool = False,
+        atten_lim_db: Optional[float] = None,
+        weights_dir: Optional[str] = None,
     ) -> None:
         self.post_filter = post_filter
         self.atten_lim_db = atten_lim_db
+        # Resolved model directory (ensure_weights result) or None, which keeps
+        # the bundled-default DeepFilterNet3 behavior.
+        self.weights_dir = weights_dir
         self.model: Optional[torch.nn.Module] = None
         self.df_state: Optional[DF] = None
         self.device: torch.device = torch.device("cpu")
@@ -51,7 +60,10 @@ class DFN3Adapter(ModelAdapter):
 
     def load(self, device: str) -> None:
         self.model, self.df_state, _, _ = init_df(
-            post_filter=self.post_filter, log_level="ERROR", log_file=None
+            model_base_dir=self.weights_dir,
+            post_filter=self.post_filter,
+            log_level="ERROR",
+            log_file=None,
         )
         self.device = torch.device(device)
         self.sample_rate = int(self.df_state.sr())

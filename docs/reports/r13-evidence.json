@@ -1,0 +1,104 @@
+{
+  "task": "R1.3-e composition A/B + listening decision set (video3)",
+  "branch": "feature/C-model-research",
+  "source": {
+    "path": "~/Downloads/wavefix-test/wav_src/video3.wav",
+    "sample_rate_hz": 48000,
+    "channels": 1,
+    "duration_s": 224.1
+  },
+  "dnsmos": {
+    "method": "df.eval.metrics.dnsmos_score (ONNX dnsmos_v2, CPU int8 path, no-reference OVRL)",
+    "venv": "research/venvs/shared",
+    "note": "advisory only; human listening on muffled segments is the acceptance gate"
+  },
+  "compositions": [
+    {
+      "n": 1,
+      "file": "v3-01-dfn2-default.wav",
+      "path": "~/.cache/WaveFix/datasets/r13-listening/v3-01-dfn2-default.wav",
+      "config": "DeepFilterNet2 default (control)",
+      "dnsmos_ovrl": 3.2960,
+      "duration_s": 224.1,
+      "notes": "baseline denoise only"
+    },
+    {
+      "n": 2,
+      "file": "v3-02-dfn2-voicefixer.wav",
+      "path": "~/.cache/WaveFix/datasets/r13-listening/v3-02-dfn2-voicefixer.wav",
+      "config": "DeepFilterNet2 -> VoiceFixer mode 0 cascade",
+      "dnsmos_ovrl": 3.2943,
+      "duration_s": 224.1,
+      "notes": "R1.2 user-preferred composition"
+    },
+    {
+      "n": 3,
+      "file": "v3-03-mossformer2-alone.wav",
+      "path": "~/.cache/WaveFix/datasets/r13-listening/v3-03-mossformer2-alone.wav",
+      "config": "MossFormer2-SE-48k alone",
+      "dnsmos_ovrl": 3.2876,
+      "duration_s": 224.1,
+      "notes": "48 kHz native enhance"
+    },
+    {
+      "n": 4,
+      "file": "v3-04-dfn2-mossformer2.wav",
+      "path": "~/.cache/WaveFix/datasets/r13-listening/v3-04-dfn2-mossformer2.wav",
+      "config": "DeepFilterNet2 -> MossFormer2-SE-48k cascade",
+      "dnsmos_ovrl": 3.2976,
+      "duration_s": 224.1,
+      "notes": "denoise then clean-up"
+    },
+    {
+      "n": 5,
+      "file": "v3-05-dfn2-voicefixer-mossformer2.wav",
+      "path": "~/.cache/WaveFix/datasets/r13-listening/v3-05-dfn2-voicefixer-mossformer2.wav",
+      "config": "DeepFilterNet2 -> VoiceFixer mode 0 -> MossFormer2-SE-48k",
+      "dnsmos_ovrl": 3.3472,
+      "duration_s": 224.1,
+      "notes": "NOVEL 3-stage: denoise -> restore -> clean-up; highest DNSMOS"
+    },
+    {
+      "n": 6,
+      "file": "v3-06-respeak-demo.wav",
+      "path": "~/.cache/WaveFix/datasets/r13-listening/v3-06-respeak-demo.wav",
+      "config": "v3-02 + in-place respeak of flagged span",
+      "dnsmos_ovrl": 3.3074,
+      "duration_s": 225.24,
+      "notes": "word-recovery demonstration; not an enhancement candidate"
+    }
+  ],
+  "context_row": {
+    "file": "RAW video3.wav (not a composition)",
+    "path": "~/Downloads/wavefix-test/wav_src/video3.wav",
+    "dnsmos_ovrl": 2.5144,
+    "duration_s": 224.1,
+    "notes": "muffled source; every denoised composition is far above it"
+  },
+  "respeak_demo": {
+    "source_file": "~/.cache/WaveFix/datasets/r13-listening/v3-02-dfn2-voicefixer.wav",
+    "asr": "faster-whisper large-v3, CPU int8, language id, word_timestamps=True, beam 5",
+    "flagged_span_s": [118.24, 119.02],
+    "flagged_words": [
+      {"word": "queue", "start_s": 118.24, "end_s": 118.44, "confidence": 0.0006},
+      {"word": "ini", "start_s": 118.44, "end_s": 118.68, "confidence": 0.4234},
+      {"word": "dia", "start_s": 118.68, "end_s": 119.02, "confidence": 0.4864}
+    ],
+    "lowest_confidence_word": {"word": "queue", "confidence": 0.0006},
+    "respoke_text": "queue ini dia",
+    "respoke_engine": "chatterbox-tts-indonesian (grandhigh/Chatterbox-TTS-Indonesian, Apache-2.0 fine-tune of MIT ResembleAI/chatterbox)",
+    "respoke_language": "id",
+    "respoke_device": "cuda",
+    "respoke_output_sr_hz": 24000,
+    "respoke_duration_s": 1.92,
+    "speaker_reference": "~/.cache/WaveFix/datasets/general-noise/clean_freesound_33711.wav (48 kHz mono, 10.6 s)",
+    "speaker_reference_note": "DIFFERENT voice than the lecturer; disclosed. No clean ~5 s lecturer segment was usable from video3's own audio.",
+    "mix": "replaced samples 118.24–119.02 s with 1.92 s respeak audio (resampled to 48 kHz), 10 ms linear crossfades at both junctions",
+    "output_duration_s": 225.24,
+    "duration_delta_s": 1.14,
+    "note": "insert is in a different voice than surrounding lecturer audio; audible as a replacement — word recovery demonstrated, not invisible editing"
+  },
+  "verdict": "no auto-adoption; human listening on video3's muffled segments is the acceptance gate; DNSMOS advisory only",
+  "code_changed": false,
+  "architecture_touch": false
+}

@@ -130,8 +130,8 @@
 **Interfaces:**
 - Produces: downloaded weights under `~/.cache/WaveFix/models/<candidate-id>/` for: `bs-roformer-denoise` (exact source pinned at download time in the script header; MSST-community release), `gtcrn` (official repo weights). FullSubNet/DCCRN/MossFormer2 rows stay `planned` (wave 2 stretch — explicitly out of R1 scope if their license checks stall).
 
-- [ ] **Step 1:** For each candidate: locate the official weights URL + license, record both in the download script header AND `LICENSES.md` BEFORE downloading; download with checksum note; flip CANDIDATES.md status to `acquired`.
-- [ ] **Step 2:** Commit the scripts + ledger updates (weights stay out of git): `chore(research): acquire bs-roformer-denoise and gtcrn weights with license records`.
+- [x] **Step 1:** For each candidate: locate the official weights URL + license, record both in the download script header AND `LICENSES.md` BEFORE downloading; download with checksum note; flip CANDIDATES.md status to `acquired`.
+- [x] **Step 2:** Commit the scripts + ledger updates (weights stay out of git): `chore(research): acquire bs-roformer-denoise and gtcrn weights with license records`.
 
 ### Task C-6: Separation adapters (Demucs + local roformer separation)
 
@@ -191,6 +191,172 @@
 
 - [ ] **Step 1:** Full gates (`pytest tests -q`, `verify_pipeline.py --fast`); record R1/R2 headline outcomes in F-003; update Plan 02 status.
 - [ ] **Step 2:** Commit `docs(backlog): complete F-003 model research verification`.
+
+## R1.1 addendum — general-noise experiment wave (user-directed, 2026-12-08)
+
+User observation: `melband-denoise` (aufr33) is a MUSIC-noise specialist — on
+general/environmental noise (wind) it removes nothing. R1.1 therefore tests
+models from the DNS-lineage (general-noise training, like DFN3) on
+general-noise fixtures built deterministically from in-repo assets.
+
+### Task R1.1-a: general-noise fixture generator + manifest
+
+**Files:**
+- Create: `research/scripts/build_general_noise_fixtures.py`, `research/manifests/general-noise.json`
+- Test: `tests/test_general_noise_fixtures.py`
+
+**Interfaces:**
+- Consumes: `assets/clean_freesound_33711.wav` (clean speech), `assets/noise_freesound_2530.wav` (34 s stereo), `assets/noise_freesound_573577.wav` (5 s mono).
+- Produces: deterministic synthetic mixtures (clean speech + each noise at 0/5/10 dB SNR, seeded RNG, 48 kHz mono wav pairs) written to `~/.cache/WaveFix/datasets/general-noise/` with `research/manifests/general-noise.json` in the existing bench manifest format; generator is idempotent (same seed -> same files).
+
+- [ ] **Step 1:** Write the failing test: generator produces >= 6 pairs, manifest loads via `load_fixtures`, audio lengths match, regeneration is byte-stable (same seed). Skip mixing when `assets/` absent.
+- [ ] **Step 2:** Implement the generator (numpy mixing at target SNR: scale noise to achieve 10*log10(signal power / noise power) over the mixture window); run it; commit `feat(research): general-noise fixture generator and manifest`.
+
+### Task R1.1-b: gtcrn runner + registry entry
+
+**Files:**
+- Create: `research/setup_gtcrn.sh`, `research/scripts/gtcrn_runner.py`, registry entry `gtcrn`
+- Test: extend `tests/test_separation_adapters.py` or new `tests/test_gtcrn_adapter.py`
+
+**Interfaces:**
+- Consumes: Task C-3 subprocess runtime; acquired gtcrn weights (MIT, DNS3 = general-noise training) under `~/.cache/WaveFix/models/gtcrn/`.
+- Produces: `gtcrn` runnable end to end through `wavefix enhance -m gtcrn --json` (subprocess isolation; gtcrn is a real-time 48k->16k? model — pin the model's actual SR from its config in the runner and resample at the boundary like every other adapter).
+
+- [ ] **Step 1:** Write the failing e2e test (skip-if-weights/venv-absent, never download): `main(["enhance", fixture, "-m", "gtcrn", "--json", "--device", "cpu"])` returns 0 with `result_final`.
+- [ ] **Step 2:** Implement `setup_gtcrn.sh` + runner (gtcrn inference per its official repo usage; chunk continuity via the runner's internal state like the roformer runner) -> PASS.
+- [ ] **Step 3:** Gate exit 0; commit `feat(research): gtcrn subprocess adapter (general-noise DNS lineage)`.
+
+### Task R1.1-c: DFN2 comparison baseline
+
+**Files:**
+- Modify: `models/registry.json` (add `DeepFilterNet2` entry, adapter `dfn3`, weights resolved via `maybe_download_model("DeepFilterNet2")` from upstream), `research/CANDIDATES.md`
+- Test: `tests/test_registry.py` extension
+
+**Interfaces:**
+- Consumes: `DFN3Adapter` — extend `load()` to accept the spec's `weights` dir (init_df(model_base_dir=weights) when weights resolve to a directory) so one adapter serves the DFN family.
+
+- [ ] **Step 1:** Write the failing test: `resolve_model("DeepFilterNet2")` returns a spec whose weights flow into the adapter (skip-if-weights-absent e2e like Task 6).
+- [ ] **Step 2:** Implement weights-aware load -> PASS; commit `feat(adapters): dfn family weights-aware loading for DFN2 baseline`.
+
+### Task R1.1-d: speech-denoise roformer search (conditional)
+
+**Files:**
+- Modify: `research/CANDIDATES.md`, `research/LICENSES.md`; conditional runner work only if a true DNS-trained roformer denoise ckpt is found with a workable license.
+
+- [ ] **Step 1:** Web-search for DNS-trained MelBand/BS-Roformer speech-denoise checkpoints (community MSST releases); record findings in CANDIDATES.md with URLs + licenses. If none is found with a clear license, close this task with the negative result recorded (that IS the deliverable).
+- [ ] **Step 2:** If found: reuse the Task C-4 runner pattern for the new ckpt; commit accordingly.
+
+### Task R1.1-e: R1.1 benchmark + honest adoption decision
+
+**Files:**
+- Modify: `docs/reports/r11-general-noise.json`, `docs/reports/r11-summary.md`, `models/registry.json` (possible demotion/re-label of `melband-denoise` to a music-noise specialist note), F-003
+
+- [ ] **Step 1:** Run R1.1 bench: all runnable enhance models on `general-noise.json` (+ bundled for continuity), cpu+gpu labeled.
+- [ ] **Step 2:** Commit reports + adoption decision: `docs(research): R1.1 general-noise benchmark reports`.
+
+## R1.2 addendum — speech restoration cycle (user-directed, 2026-12-08)
+
+User finding after listening tests on real videos: the muffling of dialogue in
+heavy-noise segments originates in the RAW recording (wind masked the speech),
+not in DFN2's suppression — DFN2 is judged good enough as a denoiser. The
+needed capability is RESTORATION of masked speech, with the auditable
+word-prediction pipeline (ASR + voice-cloned re-synthesis) as a later cycle.
+Videos are pure dialogue (no music bed to preserve).
+
+### Task R1.2-a: VoiceFixer onboarding + restore adapter
+
+**Files:**
+- Create: `research/setup_voicefixer.sh`, `research/scripts/voicefixer_runner.py`, registry entry `voicefixer` (task `restore`, isolation subprocess), `research/LICENSES.md`/`research/CANDIDATES.md` rows, `tests/test_voicefixer_adapter.py`
+- Modify: `docs/ARCHITECTURE.md` (restore task type note)
+
+**Interfaces:**
+- Consumes: Task C-3 subprocess runtime; VoiceFixer (hablah/VoiceFixer, MIT code — weights license verified and recorded BEFORE first run per the licensing gate; target: `pip install voicefixer` in a dedicated venv `research/venvs/voicefixer`).
+- Produces: `voicefixer` runnable end to end: `wavefix enhance IN -m voicefixer --json` returns 0, output 44.1 kHz resampled at the boundary; e2e test skip-if-model-absent (first use downloads weights into the venv's model dir — allowed only behind the existing skip-guard pattern on this machine).
+
+- [ ] **Step 1:** Verify the VoiceFixer license (code + weights) via web research; record rows BEFORE first run; `research/setup_voicefixer.sh` builds the venv.
+- [ ] **Step 2:** Write the failing e2e test (skip-guarded): `main(["enhance", fixture, "-m", "voicefixer", "--json", "--device", "cpu"])` returns 0 with `result_final`; output is finite speech-length audio at the boundary sample rate.
+- [ ] **Step 3:** Implement `voicefixer_runner.py` (stdio protocol, model SR pinned from VoiceFixer's output spec 44.1 kHz, chunk continuity: VoiceFixer is an offline whole-clip model — the runner buffers chunks and runs restoration on complete audio at close, responding per chunk from the restored result; documented in the runner header) -> PASS.
+- [ ] **Step 4:** Gate exit 0; commit `feat(research): voicefixer restore adapter (offline)`.
+
+### Task R1.2-b: position A/B — DFN2 -> voicefixer vs voicefixer alone
+
+**Files:**
+- Create: `docs/reports/r12-position.json`, `docs/reports/r12-summary.md`
+- Modify: F-003 (R1.2 evidence)
+
+**Interfaces:**
+- Consumes: cascade runner (C-8) for chains; `wavefix bench` conventions (DNSMOS-only rows for real video audio — no clean reference; si_sdr + DNSMOS on general-noise fixtures which have references).
+
+- [ ] **Step 1:** Run the position A/B on: (1) video3 real audio (the muffled-dialogue case, DNSMOS-only), (2) general-noise fixtures at 0 dB SNR (si_sdr + DNSMOS): configs = `voicefixer` alone, `DeepFilterNet2 -> voicefixer`, `DeepFilterNet3 -> voicefixer`, `DeepFilterNet2` alone (control), `DeepFilterNet3` alone (control).
+- [ ] **Step 2:** Commit reports `docs(research): R1.2 position A/B reports`; present the table + output files to the user for the LISTENING decision (per-user judgment on muffled-dialogue segments is the acceptance gate; DNSMOS is advisory only).
+
+## R1.3 addendum — artifact reduction + word recovery (user-directed, 2026-12-09)
+
+Listening verdict on R1.2: DFN2 -> voicefixer preferred over voicefixer-alone,
+but both remain artifact-heavy/robotic, and missing-word restoration does not
+exist yet. R1.3 attacks both: cheaper VoiceFixer mode sweep, a stronger
+48 kHz restoration/denoise backbone (MossFormer2_SE_48K, Apache-2.0), and the
+auditable word-recovery spikes (ASR + TTS, Indonesian).
+
+### Task R1.3-a: VoiceFixer mode sweep on muffled segments
+
+**Files:**
+- Create: `docs/reports/r13-voicefixer-modes.json` (+ outputs to cache)
+
+**Interfaces:**
+- Consumes: the voicefixer runner (mode parameter passed through as `mode=0/1/2`; mode 2 is documented by VoiceFixer as "more effective on seriously damaged speech").
+
+- [ ] **Step 1:** Extend the voicefixer runner to accept a `--mode` argument (default 0); run modes 0/1/2 on video3 and on the 0 dB general-noise fixtures; DNSMOS + listening files into `~/.cache/WaveFix/datasets/r13-listening/` (committed report references the cache paths).
+- [ ] **Step 2:** Commit `docs(research): R1.3-a voicefixer mode sweep`.
+
+### Task R1.3-b: MossFormer2_SE_48K onboarding
+
+**Files:**
+- Create: `research/setup_clearvoice.sh`, `research/scripts/clearvoice_runner.py`, registry entry `mossformer2-se-48k` (task enhance, isolation subprocess), `tests/test_clearvoice_adapter.py`, LICENSES/CANDIDATES rows
+- Modify: `docs/ARCHITECTURE.md` (candidate note)
+
+**Interfaces:**
+- Consumes: Task C-3 subprocess runtime; ClearVoice-Studio (Alibaba, Apache-2.0) `MossFormer2_SE_48K` — native 48 kHz, trained on ~876 h of real-world noisy speech; expects its own venv (torch; model weights auto-fetch from the framework or pinned URLs).
+
+- [ ] **Step 1:** Verify the ClearVoice-Studio license (Apache-2.0) + weight provenance; record rows BEFORE first run; `setup_clearvoice.sh` builds `research/venvs/clearvoice` (prefer uv).
+- [ ] **Step 2:** Write the failing e2e test (skip-guarded): `wavefix enhance IN -m mossformer2-se-48k --json` returns 0, output 48 kHz speech-length finite audio.
+- [ ] **Step 3:** Implement `clearvoice_runner.py` (stdio protocol; native 48 kHz — no boundary resample needed for 48 kHz input) -> PASS.
+- [ ] **Step 4:** Gate exit 0; commit `feat(research): mossformer2-se-48k subprocess adapter (48k restoration backbone)`.
+
+### Task R1.3-c: ASR word-recovery spike (Indonesian, extreme SNR)
+
+**Files:**
+- Create: `research/setup_asr.sh` (faster-whisper large-v3 in the research venv), `research/scripts/asr_probe.py` (word-level timestamps + confidence), `docs/reports/r13-asr-id.json`
+- Test: `tests/test_asr_probe.py` (offline: a tiny synthetic "speech" is not feasible without a TTS — instead the probe runs against bundled fixture audio and asserts the probe interface + confidence reporting structure; WER numbers are recorded as evidence, not asserted)
+
+**Interfaces:**
+- Produces: `asr_probe(audio, sr) -> {"words": [{"word", "start", "end", "probability"}], "text", "language"}` — run on the general-noise 0 dB fixtures with the CLEAN references as the oracle: compute word-level WER/correctness at 0 dB vs clean-audio transcription. The spike answers: how reliable is word prediction at extreme masking, per word?
+
+- [ ] **Step 1:** `setup_asr.sh` installs faster-whisper (large-v3) into the shared research venv or a dedicated one; record the model download size.
+- [ ] **Step 2:** Write the probe + run it on the 0 dB general-noise fixtures AND on the denoised outputs (DFN2, melband): the comparison answers "does denoising before ASR improve word recovery?" (the R1.3 cascade question).
+- [ ] **Step 3:** Commit evidence `docs(research): R1.3-c ASR word-recovery spike (Indonesian, 0 dB)`.
+
+### Task R1.3-d: TTS re-synthesis spike (XTTS-v2, Indonesian, research-only)
+
+**Files:**
+- Create: `research/setup_tts.sh` (XTTS-v2 — NON-COMMERCIAL license, research-only per spec 6.3), `research/scripts/tts_respeak.py`
+- Test: `tests/test_tts_respeak.py` (offline interface test; the actual cloning run is evidence)
+
+**Interfaces:**
+- Produces: `tts_respeak(text, speaker_wav, out_path)` — re-synthesizes flagged words in the original speaker's voice from a reference clip. XTTS-v2 (Coqui, CPML non-commercial) natively supports Indonesian.
+
+- [ ] **Step 1:** Setup script + LICENSES row (non-commercial, research-only); implement the interface; smoke: synthesize one Indonesian sentence cloned from a clean reference clip -> listening file.
+- [ ] **Step 2:** Commit `feat(research): tts respeak spike (xtts-v2, research-only)`.
+
+### Task R1.3-e: composition A/B + listening decision
+
+**Files:**
+- Create: `docs/reports/r13-summary.md` + listening files in cache
+
+**Interfaces:**
+- Consumes: everything above — the candidate compositions for the user to listen to on video3's muffled segments: (1) DFN2 default (control), (2) DFN2 -> best voicefixer mode, (3) mossformer2-se-48k alone, (4) DFN2 -> mossformer2, (5) any of the above + respeak on flagged words.
+
+- [ ] **Step 1:** Compose + run; commit summary; present the listening set to the user (acceptance gate: human listening on muffled segments; DNSMOS advisory).
 
 ## Deferred to later plans
 

@@ -1,0 +1,7 @@
+[
+  {
+    "name": "bundled",
+    "noisy": "assets/noisy_snr0.wav",
+    "clean": "assets/clean_freesound_33711.wav"
+  }
+]
